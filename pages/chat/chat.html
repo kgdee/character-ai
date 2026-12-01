@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character Chat</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      rel="stylesheet"
+      href="/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="chat.css" />
+    <link rel="stylesheet" href="/components/avatar/avatar.css" />
+    <link rel="stylesheet" href="/components/post-card/post-card.css" />
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-app-compat.js"
+      defer
+    ></script>
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-auth-compat.js"
+      defer
+    ></script>
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-firestore-compat.js"
+      defer
+    ></script>
+    <script src="/vendor/supabase-js-2/supabase-js@2.js"></script>
+    <script src="/config.js" defer></script>
+    <script src="/js/constants.js" defer></script>
+    <script src="/js/utils.js" defer></script>
+    <script src="/js/db.js" defer></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/components.js" defer></script>
+    <script src="chat.js" defer></script>
+    <script src="/components/avatar/avatar.js" defer></script>
+    <script src="/components/post-card/post-card.js" defer></script>
+  </head>
+  <body class="chat-page">
+    <audio id="audioPlayer" hidden></audio>
+    <div class="app">
+      <div data-component-id="navbar"></div>
+
+      <main class="container">
+        <div class="chat-body">
+          <div class="messages-display"></div>
+          <div class="message ai typing-indicator hidden">
+            <div class="text-box">...</div>
+          </div>
+          <div class="system-notice hidden"></div>
+        </div>
+
+        <div class="message-input">
+          <button class="button btn-danger" onclick="restartChat()">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          <textarea placeholder="Type a message..." rows="1"></textarea>
+          <button class="button" onclick="sendMessage()">
+            <i class="bi bi-send"></i>
+          </button>
+          <button class="go-on-btn hidden" onclick="goOn()">
+            <i class="bi bi-caret-right"></i>
+          </button>
+        </div>
+      </main>
+
+      <div data-component-id="menu-modal"></div>
+      <div data-component-id="settings-modal"></div>
+      <div data-component-id="post-modal">
+        <div data-component-id="comments-section"></div>
+      </div>
+      <div data-component-id="post-editor-modal"></div>
+      <div data-component-id="profile-modal"></div>
+      <div data-component-id="confirm-modal"></div>
+      <div data-component-id="toast"></div>
+      <div data-component-id="loading-overlay"></div>
+    </div>
+  </body>
+</html>

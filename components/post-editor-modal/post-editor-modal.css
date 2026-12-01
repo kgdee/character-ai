@@ -1,0 +1,61 @@
+@scope (.post-editor-modal) {
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .image-input {
+    cursor: pointer;
+  }
+
+  .image-input .preview {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 2px solid #e5e7eb;
+  }
+
+  .image-input .preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .image-input .preview .overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.25rem;
+    opacity: 0;
+    transition: 0.2s;
+  }
+
+  .image-input .preview:hover .overlay {
+    opacity: 1;
+  }
+  
+  .input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .input-field .label span {
+    color: var(--color-text-muted);
+  }
+
+  .input-field input, .input-field textarea {
+    width: 100%;
+    padding: 10px;
+  }
+}

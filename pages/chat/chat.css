@@ -1,0 +1,116 @@
+@scope (.chat-page) {
+  .chat-body {
+    flex: 1;
+    position: relative;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .chat-body .typing-indicator {
+    border-bottom-left-radius: 2px;
+    margin-top: 16px;
+  }
+
+  .chat-body .system-notice {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+  }
+
+  .messages-display {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .message.user {
+    align-items: flex-end;
+  }
+
+  .message .text-box {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: var(--text-color);
+    line-height: 1.5;
+    font-size: 0.95rem;
+    word-wrap: break-word;
+  }
+
+  .message .text-box span {
+    opacity: 0.8;
+    font-style: italic;
+  }
+
+  .message.user .text-box {
+    background-color: var(--blue);
+    color: var(--text-color);
+    border-bottom-right-radius: 2px;
+  }
+
+  .message.ai .text-box {
+    border-bottom-left-radius: 2px;
+  }
+
+  .message .actions {
+    display: flex;
+    gap: 5px;
+  }
+
+  .message .actions > * {
+    font-size: 1.2rem;
+    padding: 5px;
+    background-color: transparent;
+    color: var(--text-color);
+  }
+
+  .message.user .text-box .actions {
+    left: auto;
+    right: 0;
+  }
+
+  .message-input {
+    position: relative;
+    display: flex;
+    gap: 5px;
+    padding: 16px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .message-input textarea {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--label-color);
+    color: var(--text-color);
+    resize: none;
+    min-height: 44px;
+    max-height: 44px;
+    line-height: 1.4;
+  }
+
+  .message-input .go-on-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translateY(calc(-100% - 10px));
+    padding: 5px 10px;
+    font-size: 1.5rem;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-right: none;
+    border-radius: 50px 0 0 50px;
+  }
+}

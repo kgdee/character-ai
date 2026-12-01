@@ -1,0 +1,54 @@
+<div class="post-editor-modal modal hidden" onclick="PostEditorModal.close()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <button class="close-btn" onclick="PostEditorModal.close()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="modal-title">Create character</div>
+
+    <div class="modal-body">
+      <form>
+        <label class="image-input">
+          <div class="preview">
+            <img src="/assets/images/default-avatar.jpg" />
+            <div class="overlay">
+              <i class="bi bi-camera-fill"></i>
+            </div>
+          </div>
+          <input type="file" name="images" accept="image/*" multiple hidden />
+        </label>
+
+        <label class="input-field">
+          <div class="label">Name</div>
+          <input type="text" name="title" placeholder="Enter character's name" />
+        </label>
+
+        <label class="input-field">
+          <div class="label">Intro</div>
+          <textarea name="intro" rows="3" placeholder="Give your character a brief description. e.g.{char} is a valiant knight who is silent and reserved. he looks handsome but aloof."></textarea>
+        </label>
+
+        <label class="input-field">
+          <div class="label">Greeting</div>
+          <textarea
+            name="greeting"
+            rows="3"
+            placeholder="Craft a greeting that defines your character and sets the scene - more detail is better! e.g. *You were startled by the sudden instrusion of a man into your home.* I am from the Knight's Guild, and I have been ordered to arrest you."
+          ></textarea>
+        </label>
+
+        <label class="input-field">
+          <div class="label">Background <span>(Optional)</span></div>
+          <textarea
+            name="background"
+            rows="3"
+            placeholder="Provide a detailed character description, including background information or character traits, to make the character more well-rounded. e.g. {char} was born In a knight family and received training from her grandfather since she was a child. Reticent and often uses short sentences, silent but very attentive to clients, hate to be disturbed when alone."
+          ></textarea>
+        </label>
+      </form>
+    </div>
+
+    <div class="modal-actions">
+      <button class="button" onclick="PostEditorModal.handleSubmit()">Post</button>
+    </div>
+  </div>
+</div>

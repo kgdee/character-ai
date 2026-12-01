@@ -1,0 +1,79 @@
+<div class="menu-modal list-modal modal hidden" onclick="MenuModal.close()">
+  <div class="container">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="close-btn" onclick="MenuModal.close()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="title">Menu</div>
+
+      <div class="modal-body">
+        <div class="profile-display" onclick="goToProfilePage()">
+          <div class="avatar self-avatar"></div>
+          <span class="self-username">User name</span>
+        </div>
+
+        <div class="item-list">
+          <label class="item" onclick="SettingsModal.open()">
+            <i class="bi bi-gear"></i>
+            <div class="info">
+              <div class="title">Settings & privacy</div>
+            </div>
+            <div class="arrow">›</div>
+          </label>
+
+          <label class="item" data-setting-id="model">
+            <i class="bi bi-file-earmark"></i>
+            <div class="info">
+              <div class="title">Model</div>
+              <select class="model-select" onchange="changeModel(this.value)">
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+                <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                <option value="gemini-3.5-flash-lite">
+                  Gemini 3.5 Flash-Lite
+                </option>
+              </select>
+            </div>
+          </label>
+
+          <label class="item" data-setting-id="voiceIndex">
+            <i class="bi bi-volume-up"></i>
+            <div class="info">
+              <div class="title">Voice</div>
+              <select
+                class="voice-select"
+                onchange="setSetting('voiceIndex', this.value)"
+              >
+                <option value="">None</option>
+              </select>
+            </div>
+          </label>
+
+          <label class="item" data-setting-id="darkTheme">
+            <i class="bi bi-moon"></i>
+            <div class="info">
+              <div class="title">Dark theme</div>
+              <span class="desc">Enabled</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" onchange="toggleSetting('darkTheme')" />
+              <span class="slider"></span>
+            </label>
+          </label>
+
+          <label class="item" onclick="navigate('home')">
+            <i class="bi bi-house-door"></i>
+            <div class="info">
+              <div class="title">Go home</div>
+            </div>
+            <div class="arrow">›</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        Privacy · Terms · Advertising · Ad choices ▷ · Cookies · More
+      </div>
+    </div>
+  </div>
+</div>
