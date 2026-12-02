@@ -2,10 +2,15 @@ const PostEditorModal = (() => {
   const element = document.querySelector(".post-editor-modal");
   const titleEl = element.querySelector(".modal-title");
   const form = element.querySelector("form");
-  const imageInput = element.querySelector(".image-input input");
-  const imagePreview = element.querySelector(".image-input .preview");
 
-  imageInput.onchange = () => updateImagePreview();
+  const imagesInput = element.querySelector(".images-input input");
+  const imagePreview = element.querySelector(".images-input .preview");
+  const titleInput = element.querySelector(".title-input input");
+  const introInput = element.querySelector(".intro-input textarea");
+  const greetingInput = element.querySelector(".greeting-input textarea");
+  const backgroundInput = element.querySelector(".background-input textarea");
+
+  imagesInput.onchange = () => updateImagePreview();
 
   let currentPost = null;
 
@@ -14,8 +19,7 @@ const PostEditorModal = (() => {
     if (postId) {
       currentPost = getPost(postId);
       titleEl.textContent = `Edit post`;
-      fillForm(form, currentPost);
-      updateImagePreview();
+      fill();
     } else {
       titleEl.textContent = `Create character`;
     }
@@ -27,24 +31,20 @@ const PostEditorModal = (() => {
     element.classList.toggle("hidden", true);
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(event) {
+    if (event) {
+      event.preventDefault();
+    } else {
+      form.requestSubmit();
+      return;
+    }
+
     await withLoading(async () => {
-      const formData = new FormData(form);
-      const post = Object.fromEntries(formData.entries());
+      const newPost = createPost();
+      if (newPost.images.length <= 0) delete newPost.images;
 
-      const images = formData
-        .getAll("images")
-        .filter((file) => file.name !== "");
-      post.images = images.length > 0 ? images : null;
-
-      if (!hasTruthyValue(post)) {
-        Toast.show("Character cannot be empty.");
-        loading(false);
-        return;
-      }
-
-      let data = { ...(currentPost ? { currentPost } : {}), ...post };
-      data = removeFalsy(data);
+      const post = currentPost || {};
+      let data = { ...post, ...newPost };
 
       await Firebase.setPost(data);
 
@@ -54,20 +54,36 @@ const PostEditorModal = (() => {
     });
   }
 
+  function fill() {
+    titleInput.value = currentPost.title;
+    introInput.value = currentPost.intro;
+    greetingInput.value = currentPost.greeting;
+    backgroundInput.value = currentPost.background;
+    imagePreview.src = currentPost.images[0];
+
+    updateImagePreview();
+  }
+
   function clear() {
     currentPost = null;
-    form.reset();
+
+    titleInput.value = "";
+    introInput.value = "";
+    greetingInput.value = "";
+    backgroundInput.value = "";
+
+    clearImage();
   }
 
   function clearImage() {
-    if (currentPost?.imageUrl) currentPost.imageUrl = null;
-    imageInput.value = "";
+    if (currentPost?.images) currentPost.images = null;
+    imagesInput.value = "";
     updateImagePreview();
   }
 
   function updateImagePreview() {
-    const file = imageInput.files[0];
-    const imageUrl = currentPost?.imageUrl;
+    const file = imagesInput.files[0];
+    const imageUrl = currentPost?.images[0];
     const img = imagePreview.querySelector("img");
 
     if (file) {
@@ -75,7 +91,16 @@ const PostEditorModal = (() => {
     } else if (imageUrl) {
       img.src = getFreshUrl(imageUrl);
     }
-    imagePreview.classList.toggle("hidden", !(file || imageUrl));
+  }
+
+  function createPost() {
+    return {
+      title: titleInput.value,
+      intro: introInput.value,
+      greeting: greetingInput.value,
+      background: backgroundInput.value,
+      images: Array.from(imagesInput.files),
+    };
   }
 
   return { open, close, handleSubmit, clearImage };

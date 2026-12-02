@@ -279,51 +279,6 @@ function removeFalsy(obj) {
   );
 }
 
-function fillForm(form, obj) {
-  for (const [key, value] of Object.entries(obj)) {
-    const field = form.elements.namedItem(key);
-    if (!field || value == null) continue;
-
-    // RadioNodeList (multiple elements share the same `name`)
-    if (field instanceof RadioNodeList) {
-      if (field[0]?.type === "checkbox") {
-        const selected = Array.isArray(value)
-          ? value.map(String)
-          : [String(value)];
-        for (const el of field) {
-          el.checked = selected.includes(el.value);
-        }
-      } else {
-        field.value = String(value);
-      }
-      field[0]?.dispatchEvent(new Event("change", { bubbles: true }));
-      continue;
-    }
-
-    // Single checkbox
-    if (field.type === "checkbox") {
-      field.checked = Boolean(value);
-      field.dispatchEvent(new Event("change", { bubbles: true }));
-      continue;
-    }
-
-    // Multi-select (<select multiple>)
-    if (field.tagName === "SELECT" && field.multiple && Array.isArray(value)) {
-      const selected = new Set(value.map(String));
-      for (const option of field.options) {
-        option.selected = selected.has(option.value);
-      }
-      field.dispatchEvent(new Event("change", { bubbles: true }));
-      continue;
-    }
-
-    // Text, email, number, textarea, single <select>
-    field.value = value;
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-}
-
 function removeEmphasized(text) {
   return text.replace(/\s?\*[^*]+\*\s?/g, " ").trim();
 }

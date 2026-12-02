@@ -2,42 +2,37 @@
   :scope {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 5px;
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: 8px;
-    padding: 10px;
+    overflow: hidden;
   }
 
-  .post-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: max-content;
-    cursor: pointer;
-  }
-
-  .author-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .time {
-    font-size: 13px;
-    color: var(--color-text-muted);
-  }
-
-  .post-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .post-body img {
-    max-height: 400px;
+  img {
+    width: 100%;
+    aspect-ratio: 4/5;
     object-fit: cover;
+    object-position: top;
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .title {
+    font-weight: bold;
+  }
+
+  .intro {
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .actions {

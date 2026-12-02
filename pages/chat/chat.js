@@ -11,7 +11,6 @@ const ChatPage = (() => {
   const maxMessages = 100;
   let systemPrompt = "";
 
-  let currentUserName = getUserName();
   let currentMessages = [];
   let currentCharacter = null;
 
@@ -290,29 +289,6 @@ const ChatPage = (() => {
     if (!message) return;
 
     copyText(message.parts[0].text);
-  }
-
-  function formatCharacter(character) {
-    // Deep clone to avoid mutating the original object
-    const formattedChar = JSON.parse(JSON.stringify(character));
-    const characterName = formattedChar.name;
-
-    // Helper function to replace placeables in strings
-    const replacePlaceholders = (str) => {
-      if (typeof str !== "string") return str;
-      return str
-        .replaceAll("{char}", characterName)
-        .replaceAll("{user}", currentUserName);
-    };
-
-    // Iterate over all keys in the object
-    for (const key in formattedChar) {
-      if (typeof formattedChar[key] === "string") {
-        formattedChar[key] = replacePlaceholders(formattedChar[key]);
-      }
-    }
-
-    return formattedChar;
   }
 
   function toggleChatBody() {

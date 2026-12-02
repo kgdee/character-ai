@@ -4,18 +4,22 @@ const Supabase = (() => {
   const basePath = `projects/${PROJECT_NAME}`;
 
   function init() {
-    supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-      accessToken: async () => {
-        if (!currentAuthUser) return null;
+    supabase = window.supabase.createClient(
+      CONFIG.SUPABASE_URL,
+      CONFIG.SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+        accessToken: async () => {
+          if (!currentAuthUser) return null;
 
-        // Get the fresh Firebase JWT
-        return await currentAuthUser.getIdToken();
+          // Get the fresh Firebase JWT
+          return await currentAuthUser.getIdToken();
+        },
       },
-    });
+    );
   }
 
   async function uploadFile(file, path = "") {
@@ -24,12 +28,16 @@ const Supabase = (() => {
 
       path = `${basePath}/${currentAuthUser.uid}/${path}`;
 
-      const { data: uploadData, error: uploadError } = await supabase.storage.from(bucketName).upload(path, file, { upsert: true });
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from(bucketName)
+        .upload(path, file, { upsert: true });
 
       if (uploadError) throw new Error(uploadError.message);
 
       // Get the Public URL of the uploaded file
-      const { data: publicUrlData } = supabase.storage.from(bucketName).getPublicUrl(path);
+      const { data: publicUrlData } = supabase.storage
+        .from(bucketName)
+        .getPublicUrl(path);
 
       console.log("Supabase: File uploaded successfully.");
       return publicUrlData.publicUrl;
@@ -44,7 +52,9 @@ const Supabase = (() => {
 
       path = `${basePath}/${currentAuthUser.uid}/${path}`;
 
-      const { data: removeData, error: removeError } = await supabase.storage.from(bucketName).remove([path]);
+      const { data: removeData, error: removeError } = await supabase.storage
+        .from(bucketName)
+        .remove([path]);
 
       if (removeError) throw new Error(removeError.message);
 
@@ -185,8 +195,21 @@ const Firebase = (() => {
 
     // Find properties containing arrays of files and upload them
     for (const key of Object.keys(data)) {
-      if (Array.isArray(data[key])) {
-        data[key] = await Promise.all(data[key].map(async (file, i) => await Supabase.uploadFile(file, `posts/${docRef.id}/image_${i + 1}.png`)));
+      const areFiles =
+        Array.isArray(data[key]) &&
+        data[key].length > 0 &&
+        data[key].every((file) => file instanceof File);
+
+      if (areFiles) {
+        data[key] = await Promise.all(
+          data[key].map(async (file, i) => {
+            const fileUrl = await Supabase.uploadFile(
+              file,
+              `posts/${docRef.id}/image_${i + 1}.png`,
+            );
+            return fileUrl;
+          }),
+        );
       }
     }
 
@@ -258,7 +281,11 @@ const Firebase = (() => {
       (snapshot) => {
         if (snapshot.exists) {
           const docData = snapshot.data();
-          const user = { id: snapshot.id, email: currentUser.email, ...docData };
+          const user = {
+            id: snapshot.id,
+            email: currentUser.email,
+            ...docData,
+          };
 
           onLoaded(user);
         }
@@ -276,7 +303,11 @@ const Firebase = (() => {
       (snapshot) => {
         if (snapshot.exists) {
           const docData = snapshot.data();
-          const user = { id: snapshot.id, email: currentUser.email, ...docData };
+          const user = {
+            id: snapshot.id,
+            email: currentUser.email,
+            ...docData,
+          };
 
           currentUser = user;
           updateUI();
@@ -310,10 +341,16 @@ const Firebase = (() => {
     let { avatarFile, bannerFile, ...userData } = data;
 
     if (avatarFile) {
-      userData.avatarUrl = await Supabase.uploadFile(avatarFile, "profile/avatar.png");
+      userData.avatarUrl = await Supabase.uploadFile(
+        avatarFile,
+        "profile/avatar.png",
+      );
     }
     if (bannerFile) {
-      userData.bannerUrl = await Supabase.uploadFile(bannerFile, "profile/banner.png");
+      userData.bannerUrl = await Supabase.uploadFile(
+        bannerFile,
+        "profile/banner.png",
+      );
     }
 
     try {
@@ -333,7 +370,10 @@ const Firebase = (() => {
   }
 
   async function isUserFollowed(followerId, followingId) {
-    const followsQS = await getCollection("follows").where("followerId", "==", followerId).where("followingId", "==", followingId).get();
+    const followsQS = await getCollection("follows")
+      .where("followerId", "==", followerId)
+      .where("followingId", "==", followingId)
+      .get();
     if (followsQS.empty) return false;
     return true;
   }
@@ -344,7 +384,10 @@ const Firebase = (() => {
       const followerRef = getCollection("users").doc(followerId);
       const followingRef = getCollection("users").doc(followingId);
 
-      const followsQS = await getCollection("follows").where("followerId", "==", followerId).where("followingId", "==", followingId).get();
+      const followsQS = await getCollection("follows")
+        .where("followerId", "==", followerId)
+        .where("followingId", "==", followingId)
+        .get();
 
       const batch = db.batch();
 
@@ -363,11 +406,15 @@ const Firebase = (() => {
       }
 
       batch.update(followerRef, {
-        followingCount: firebase.firestore.FieldValue.increment(followMode ? 1 : -1),
+        followingCount: firebase.firestore.FieldValue.increment(
+          followMode ? 1 : -1,
+        ),
       });
 
       batch.update(followingRef, {
-        followerCount: firebase.firestore.FieldValue.increment(followMode ? 1 : -1),
+        followerCount: firebase.firestore.FieldValue.increment(
+          followMode ? 1 : -1,
+        ),
       });
 
       await batch.commit();
@@ -383,7 +430,9 @@ const Firebase = (() => {
 
     try {
       // Query and delete all data associated with this user
-      const postsQS = await getCollection("posts").where("authorId", "==", userId).get();
+      const postsQS = await getCollection("posts")
+        .where("authorId", "==", userId)
+        .get();
 
       const batch = db.batch();
 
@@ -439,7 +488,10 @@ const Firebase = (() => {
 
       let imageUrl = null;
       if (imageFile) {
-        imageUrl = await Supabase.uploadFile(imageFile, `posts/${id}/image.png`);
+        imageUrl = await Supabase.uploadFile(
+          imageFile,
+          `posts/${id}/image.png`,
+        );
       }
 
       await getCollection("posts")
@@ -499,10 +551,15 @@ const Firebase = (() => {
     const postRef = getCollection("posts").doc(postId);
 
     try {
-      const reactionsQS = await getCollection("reactions").where("postId", "==", postId).where("userId", "==", userId).get();
+      const reactionsQS = await getCollection("reactions")
+        .where("postId", "==", postId)
+        .where("userId", "==", userId)
+        .get();
 
       const existingDoc = !reactionsQS.empty ? reactionsQS.docs[0] : null;
-      const reactionRef = existingDoc ? existingDoc.ref : getCollection("reactions").doc();
+      const reactionRef = existingDoc
+        ? existingDoc.ref
+        : getCollection("reactions").doc();
       const prevReactType = existingDoc ? existingDoc.data().type : null;
 
       const batch = db.batch();
@@ -511,7 +568,8 @@ const Firebase = (() => {
       if (prevReactType === reactType) {
         // Toggle off / remove reaction
         batch.delete(reactionRef);
-        updates[`reactions.${reactType}`] = firebase.firestore.FieldValue.increment(-1);
+        updates[`reactions.${reactType}`] =
+          firebase.firestore.FieldValue.increment(-1);
       } else {
         // Add or update reaction
         batch.set(reactionRef, {
@@ -522,10 +580,12 @@ const Firebase = (() => {
         });
 
         if (prevReactType) {
-          updates[`reactions.${prevReactType}`] = firebase.firestore.FieldValue.increment(-1);
+          updates[`reactions.${prevReactType}`] =
+            firebase.firestore.FieldValue.increment(-1);
         }
 
-        updates[`reactions.${reactType}`] = firebase.firestore.FieldValue.increment(1);
+        updates[`reactions.${reactType}`] =
+          firebase.firestore.FieldValue.increment(1);
       }
 
       batch.update(postRef, updates);
@@ -542,7 +602,10 @@ const Firebase = (() => {
     const postRef = getCollection("posts").doc(postId);
 
     try {
-      const sharesQS = await getCollection("shares").where("postId", "==", postId).where("userId", "==", userId).get();
+      const sharesQS = await getCollection("shares")
+        .where("postId", "==", postId)
+        .where("userId", "==", userId)
+        .get();
 
       // If a share record already exists for this user and post, exit early
       if (!sharesQS.empty) return;
@@ -650,10 +713,15 @@ const Firebase = (() => {
     const commentRef = getCollection("comments").doc(commentId);
 
     try {
-      const reactionsQS = await getCollection("reactions").where("commentId", "==", commentId).where("userId", "==", userId).get();
+      const reactionsQS = await getCollection("reactions")
+        .where("commentId", "==", commentId)
+        .where("userId", "==", userId)
+        .get();
 
       const existingDoc = !reactionsQS.empty ? reactionsQS.docs[0] : null;
-      const reactionRef = existingDoc ? existingDoc.ref : getCollection("reactions").doc();
+      const reactionRef = existingDoc
+        ? existingDoc.ref
+        : getCollection("reactions").doc();
       const prevReactType = existingDoc ? existingDoc.data().type : null;
 
       const batch = db.batch();
@@ -662,7 +730,8 @@ const Firebase = (() => {
       if (prevReactType === reactType) {
         // Toggle off / remove reaction
         batch.delete(reactionRef);
-        updates[`reactions.${reactType}`] = firebase.firestore.FieldValue.increment(-1);
+        updates[`reactions.${reactType}`] =
+          firebase.firestore.FieldValue.increment(-1);
       } else {
         // Add or update reaction
         batch.set(reactionRef, {
@@ -673,10 +742,12 @@ const Firebase = (() => {
         });
 
         if (prevReactType) {
-          updates[`reactions.${prevReactType}`] = firebase.firestore.FieldValue.increment(-1);
+          updates[`reactions.${prevReactType}`] =
+            firebase.firestore.FieldValue.increment(-1);
         }
 
-        updates[`reactions.${reactType}`] = firebase.firestore.FieldValue.increment(1);
+        updates[`reactions.${reactType}`] =
+          firebase.firestore.FieldValue.increment(1);
       }
 
       batch.update(commentRef, updates);

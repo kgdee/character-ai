@@ -5,6 +5,7 @@ let currentPage = null;
 let isPageInitialized = false;
 let currentAuthUser = null;
 let currentUser = null;
+let currentUserName = getUserName();
 let currentPosts = [];
 let currentSettings = load("currentSettings", {
   model: "gemini-3.5-flash-lite",
@@ -180,10 +181,6 @@ function updateVoiceSelect(el) {
     .join("");
 }
 
-// if (window.speechSynthesis.onvoiceschanged !== undefined) {
-//   window.speechSynthesis.onvoiceschanged = updateVoiceSelect;
-// }
-
 function getUserName(data) {
   data = data || currentUser?.name;
   return (
@@ -232,6 +229,29 @@ async function deleteAccount() {
   loading(true);
   await Firebase.deleteUser(currentUser.id);
   loading(false);
+}
+
+function formatCharacter(character) {
+  // Deep clone to avoid mutating the original object
+  const formattedChar = JSON.parse(JSON.stringify(character));
+  const characterName = formattedChar.title;
+
+  // Helper function to replace placeables in strings
+  const replacePlaceholders = (str) => {
+    if (typeof str !== "string") return str;
+    return str
+      .replaceAll("{char}", characterName)
+      .replaceAll("{user}", currentUserName);
+  };
+
+  // Iterate over all keys in the object
+  for (const key in formattedChar) {
+    if (typeof formattedChar[key] === "string") {
+      formattedChar[key] = replacePlaceholders(formattedChar[key]);
+    }
+  }
+
+  return formattedChar;
 }
 
 function debug() {

@@ -6,11 +6,11 @@
     gap: 10px;
   }
 
-  .image-input {
+  .images-input {
     cursor: pointer;
   }
 
-  .image-input .preview {
+  .images-input .preview {
     position: relative;
     width: 96px;
     height: 96px;
@@ -19,14 +19,14 @@
     border: 2px solid #e5e7eb;
   }
 
-  .image-input .preview img {
+  .images-input .preview img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top;
   }
 
-  .image-input .preview .overlay {
+  .images-input .preview .overlay {
     position: absolute;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.4);
@@ -39,7 +39,7 @@
     transition: 0.2s;
   }
 
-  .image-input .preview:hover .overlay {
+  .images-input .preview:hover .overlay {
     opacity: 1;
   }
   

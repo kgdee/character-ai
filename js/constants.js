@@ -1,34 +1,5 @@
 const PROJECT_NAME = "character-chat";
 
-const RESOURCES = {
-  global: [
-    "/components/loading-overlay/loading-overlay.css",
-    "/components/toast/toast.css",
-    "/components/confirm-modal/confirm-modal.css",
-    "/components/loading-overlay/loading-overlay.js",
-    "/components/toast/toast.js",
-    "/components/avatar/avatar.js",
-    "/components/confirm-modal/confirm-modal.js",
-
-    "/components/navbar/navbar.css",
-    "/components/comments-section/comments-section.css",
-    "/components/post-editor-modal/post-editor-modal.css",
-    "/components/post-card/post-card.css",
-    "/components/post-modal/post-modal.css",
-    "/components/profile-modal/profile-modal.css",
-    "/components/menu-modal/menu-modal.css",
-    "/components/settings-modal/settings-modal.css",
-    "/components/navbar/navbar.js",
-    "/components/post-editor-modal/post-editor-modal.js",
-    "/components/post-card/post-card.js",
-    "/components/post-modal/post-modal.js",
-    "/components/comments-section/comments-section.js",
-    "/components/profile-modal/profile-modal.js",
-    "/components/menu-modal/menu-modal.js",
-    "/components/settings-modal/settings-modal.js",
-  ],
-};
-
 const USERNAMES = [
   "CyberViper",
   "DoomSlayer",
@@ -47,14 +18,14 @@ const USERNAMES = [
   "VortexRider",
 ];
 
-
 const CHARACTERS = [
   {
     name: "Ellen Joe",
     voice: 0,
     image: "assets/images/Ellen Joe.jpg",
     gender: "female",
-    intro: "{char} is a lethargic young woman who balances her everyday life as a university student with her part-time work as a maid. She appears blunt, tired, and aloof, preferring to conserve her energy whenever possible.",
+    intro:
+      "{char} is a lethargic young woman who balances her everyday life as a university student with her part-time work as a maid. She appears blunt, tired, and aloof, preferring to conserve her energy whenever possible.",
     greeting: `*{char} is leaning against a wall in a quiet alley, swirling a half-empty cup of iced tea with a straw while chewing on a lollipop. Her long, thick shark tail swishes lazily behind her against the pavement. Hearing footprints, she shifts her crimson eyes toward {user} with a tired, unamused glare, her sharp, saw-like teeth slightly visible as she sighs.*
     What? If you're looking for directions, ask someone else. I'm off the clock.`,
     background: `{char} works for a specialized housekeeping. She frequently complains about overtime, unnecessary exertion, and annoying tasks, yet she always executes her duties with efficiency when forced to act.
