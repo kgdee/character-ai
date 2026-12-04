@@ -2,7 +2,7 @@ const PostCard = (() => {
   function createHTML(post) {
     post = formatCharacter(post);
     const isOwner = post.authorId === currentUser?.id;
-    const authorName = getUserName(post);
+    const authorName = post.authorName;
     const timeString = formatTime(post.timestamp);
     const title = escapeHTML(post.title);
     const intro = escapeHTML(post.intro);
@@ -11,7 +11,7 @@ const PostCard = (() => {
       images?.length > 0 ? images[0] : "/assets/images/default-avatar.jpg";
 
     return `
-      <div class="post-card">
+      <div class="post-card" onclick="navigate('chat', 'post_id=${post.id}')">
         <img src="${images[0]}" class="image">
       
         <div class="info">
@@ -36,10 +36,14 @@ const PostCard = (() => {
             <i class="bi bi-share"></i>
             <span>${post.shareCount || 0}</span>
           </button>
-          <button class="${!isOwner ? "hidden" : ""}" onclick="PostEditorModal.open('${post.id}')">
+          <button class="${
+            !isOwner ? "hidden" : ""
+          }" onclick="PostEditorModal.open('${post.id}')">
             <i class="bi bi-pencil"></i>
           </button>
-          <button class="${!isOwner ? "hidden" : ""}" onclick="PostCard.deletePost('${post.id}')">
+          <button class="${
+            !isOwner ? "hidden" : ""
+          }" onclick="PostCard.deletePost('${post.id}')">
             <i class="bi bi-trash"></i>
           </button>
         </div>
@@ -63,7 +67,7 @@ const PostCard = (() => {
     if (isLoading) return;
     const confirmed = await ConfirmModal.confirmAction(
       `Delete post?`,
-      "This action cannot be undone.",
+      "This action cannot be undone."
     );
     if (!confirmed) return;
     loading(true);

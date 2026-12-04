@@ -8,7 +8,7 @@
 
       <div class="modal-body">
         <div class="profile-display" onclick="goToProfilePage()">
-          <div class="avatar self-avatar"></div>
+          <my-avatar class="self-avatar"></my-avatar>
           <span class="self-username">User name</span>
         </div>
 
@@ -61,7 +61,7 @@
             </label>
           </label>
 
-          <label class="item" onclick="navigate('home')">
+          <label class="item" data-item-id="go-home" onclick="navigate('home')">
             <i class="bi bi-house-door"></i>
             <div class="info">
               <div class="title">Go home</div>

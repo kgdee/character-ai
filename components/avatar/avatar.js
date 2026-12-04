@@ -1,30 +1,60 @@
-const Avatar = (() => {
-  function getImageUrl(data) {
-    data = data || currentUser;
-    const imageUrl = data.photoUrl || data.avatarUrl;
-    if (imageUrl) return imageUrl;
+class MyAvatar extends HTMLElement {
+  constructor() {
+    super();
+    this.initialized = false;
   }
 
-  function getFirstLetter(data) {
-    data = data || currentUser;
-    const userName = data?.name || data?.displayName || data?.email || data?.authorName || "Anonymous User";
-    const letter = escapeHTML(userName.charAt(0).toUpperCase());
+  async connectedCallback() {
+    if (this.initialized) return;
+    this.initialized = true;
 
-    return letter;
+    // Load HTML
+    const html = await fetch("/components/avatar/avatar.html").then((r) =>
+      r.text()
+    );
+    this.innerHTML = html;
+
+    this.element = this.firstElementChild;
+    this.image = this.querySelector(".image");
+    this.fallback = this.querySelector(".fallback");
+
+    this.update();
   }
 
-  function createInner(data) {
-    data = data || currentUser;
-    const imageUrl = data ? getImageUrl(data) : "/assets/images/default-avatar.jpg";
-    const letter = getFirstLetter(data);
+  update() {
+    const name = this.getAttribute("name") || "";
+    const src = this.getAttribute("src");
+    const size = this.getAttribute("size") || 40;
 
-    return imageUrl ? `<img src="${imageUrl}">` : `<div>${letter}</div>`;
+    this.fallback.textContent = name
+      .trim()
+      .split(/\s+/)
+      .map((word) => word[0])
+      .slice(0, 2)
+      .join("");
+
+    if (src) {
+      this.image.src = src;
+
+      this.image.onload = () => {
+        this.element.classList.add("has-image");
+      };
+    } else {
+      this.element.classList.remove("has-image");
+      this.image.removeAttribute("src");
+    }
+
+    this.element.style.width = `${size}px`;
+    this.element.style.fontSize = `${size * 0.38}px`;
   }
 
-  function createHTML(data) {
-    data = data || currentUser;
-    return `<div class="avatar">${createInner(data)}</div>`;
+  static get observedAttributes() {
+    return ["name", "src", "status", "size"];
   }
 
-  return { getImageUrl, getFirstLetter, createInner, createHTML };
-})();
+  attributeChangedCallback() {
+    if (this.element) this.update();
+  }
+}
+
+customElements.define("my-avatar", MyAvatar);

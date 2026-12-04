@@ -6,8 +6,13 @@
     gap: 10px;
   }
 
+  form > * {
+    width: 100%;
+  }
+
   .images-input {
     cursor: pointer;
+    width: max-content;
   }
 
   .images-input .preview {
@@ -42,7 +47,7 @@
   .images-input .preview:hover .overlay {
     opacity: 1;
   }
-  
+
   .input-field {
     display: flex;
     flex-direction: column;
@@ -54,7 +59,8 @@
     color: var(--color-text-muted);
   }
 
-  .input-field input, .input-field textarea {
+  .input-field input,
+  .input-field textarea {
     width: 100%;
     padding: 10px;
   }

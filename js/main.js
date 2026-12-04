@@ -5,7 +5,7 @@ let currentPage = null;
 let isPageInitialized = false;
 let currentAuthUser = null;
 let currentUser = null;
-let currentUserName = getUserName();
+let currentUserName = "Traveler";
 let currentPosts = [];
 let currentSettings = load("currentSettings", {
   model: "gemini-3.5-flash-lite",
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   loading(true);
 
-  await Components.init();
+  await Components.loadSingletons();
 
   await Firebase.init(onAuthStateChanged);
   Supabase.init();
@@ -58,20 +58,22 @@ function navigate(name, params = "") {
     return;
   }
   const targetPath = `/pages/${name}/${name}.html`;
-  window.location.href = `${targetPath}${params}`;
+  window.location.href = `${targetPath}?${params}`;
 }
 
 function protectPage() {
   const currentPath = window.location.pathname;
   const publicPages = ["home"];
   const isPublicPage = publicPages.some((item) =>
-    window.location.pathname.includes(`pages/${item}/${item}.html`),
+    window.location.pathname.includes(`pages/${item}/${item}.html`)
   );
 
   // If the user is logged in, do nothing—let them stay anywhere.
   // If they are NOT logged in and NOT on a public page, redirect to login.
   if (!currentAuthUser && !isPublicPage) {
-    window.location.href = `http://kgdee-auth-hub.netlify.app/pages/login/login.html?redirect=${encodeURIComponent(window.location.href)}`;
+    window.location.href = `http://kgdee-auth-hub.netlify.app/pages/login/login.html?redirect=${encodeURIComponent(
+      window.location.href
+    )}`;
     return false;
   }
   return true;
@@ -88,7 +90,7 @@ function loadingWithOverlay(state = true) {
 
 async function withLoading(
   action,
-  { shouldShow = false, isDisabled = false } = {},
+  { shouldShow = false, isDisabled = false } = {}
 ) {
   if (!isDisabled) {
     if (isLoading) return;
@@ -114,11 +116,17 @@ async function withLoading(
 function updateUI() {
   applyTheme();
 
+  const userName = currentUser?.name || "Anonymous User";
+  const avatarUrl = currentUser?.avatarUrl;
+
   const avatarEls = document.querySelectorAll(".self-avatar");
-  avatarEls?.forEach((el) => (el.innerHTML = Avatar.createInner()));
+  avatarEls?.forEach((el) => {
+    el.setAttribute("name", userName);
+    if (avatarUrl) el.setAttribute("src", avatarUrl);
+  });
 
   const usernameEls = document.querySelectorAll(".self-username");
-  usernameEls?.forEach((el) => (el.textContent = getUserName(currentUser)));
+  usernameEls?.forEach((el) => (el.textContent = userName));
 
   updateSettingsUI();
 }
@@ -173,23 +181,14 @@ function updateVoiceSelect(el) {
   el.innerHTML += currentVoices
     .map(
       (voice, i) => `
-    <option value="${i + 1}"${currentSettings.voiceIndex === i + 1 ? " selected" : ""}>
+    <option value="${i + 1}"${
+        currentSettings.voiceIndex === i + 1 ? " selected" : ""
+      }>
       ${voice.name} (${voice.lang})${voice.default ? " — Default" : ""}
     </option>
-  `,
+  `
     )
     .join("");
-}
-
-function getUserName(data) {
-  data = data || currentUser?.name;
-  return (
-    data?.name ||
-    data?.displayName ||
-    data?.email ||
-    data?.authorName ||
-    "Anonymous User"
-  );
 }
 
 function generateUserName(userId) {
@@ -198,7 +197,7 @@ function generateUserName(userId) {
 
 function goToProfilePage(userId) {
   userId = userId || currentUser.id;
-  navigate("profile", `?user_id=${userId}`);
+  navigate("profile", `user_id=${userId}`);
 }
 
 function getPost(postId) {
@@ -222,7 +221,7 @@ async function deleteAccount() {
 
   const confirmed = await ConfirmModal.confirmAction(
     `Delete account?`,
-    "This action cannot be undone.",
+    "This action cannot be undone."
   );
   if (!confirmed) return;
 

@@ -1,28 +1,45 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Connect - Social Media</title>
+    <title>Character AI</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="stylesheet" href="/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css" />
+    <link
+      rel="stylesheet"
+      href="/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css"
+    />
     <link rel="stylesheet" href="/css/utils.css" />
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="profile.css" />
-    <script src="/vendor/firebasejs-10.10.0/firebase-app-compat.js" defer></script>
-    <script src="/vendor/firebasejs-10.10.0/firebase-auth-compat.js" defer></script>
-    <script src="/vendor/firebasejs-10.10.0/firebase-firestore-compat.js" defer></script>
+    <link rel="stylesheet" href="/components/avatar/avatar.css" />
+    <link rel="stylesheet" href="/components/post-card/post-card.css" />
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-app-compat.js"
+      defer
+    ></script>
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-auth-compat.js"
+      defer
+    ></script>
+    <script
+      src="/vendor/firebasejs-10.10.0/firebase-firestore-compat.js"
+      defer
+    ></script>
     <script src="/vendor/supabase-js-2/supabase-js@2.js"></script>
     <script src="/config.js" defer></script>
     <script src="/js/constants.js" defer></script>
     <script src="/js/utils.js" defer></script>
     <script src="/js/db.js" defer></script>
     <script src="/js/main.js" defer></script>
+    <script src="/js/components.js" defer></script>
     <script src="profile.js" defer></script>
+    <script src="/components/avatar/avatar.js" defer></script>
+    <script src="/components/post-card/post-card.js" defer></script>
   </head>
   <body>
     <div class="app profile-page">
-      <div class="navbar"></div>
+      <div data-component-id="navbar"></div>
 
       <main class="container">
         <div class="profile-banner"></div>
@@ -41,8 +58,8 @@
           <button class="more-btn">•••</button>
         </div>
 
-        <div class="post-list">
-          <div class="message center">Loading posts...</div>
+        <div class="posts-grid">
+          <div class="message">Loading posts...</div>
         </div>
 
         <div class="msg-overlay hidden">
@@ -51,14 +68,14 @@
         </div>
       </main>
 
-      <div class="menu-modal"></div>
-      <div class="settings-modal"></div>
-      <div class="post-modal"></div>
-      <div class="post-editor-modal"></div>
-      <div class="profile-modal"></div>
-      <div class="confirm-modal"></div>
-      <div class="toast"></div>
-      <div class="loading-overlay"></div>
+      <div data-component-id="menu-modal"></div>
+      <div data-component-id="settings-modal"></div>
+      <div data-component-id="post-modal"></div>
+      <div data-component-id="post-editor-modal"></div>
+      <div data-component-id="profile-modal"></div>
+      <div data-component-id="confirm-modal"></div>
+      <div data-component-id="toast"></div>
+      <div data-component-id="loading-overlay"></div>
     </div>
   </body>
 </html>

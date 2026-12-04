@@ -26,7 +26,7 @@ const Components = (() => {
     });
   }
 
-  async function init() {
+  async function loadSingletons() {
     const els = Array.from(document.querySelectorAll("[data-component-id]"));
     const ids = els.map((el) => el.getAttribute("data-component-id"));
 
@@ -36,5 +36,5 @@ const Components = (() => {
     }
   }
 
-  return { init };
+  return { loadSingletons };
 })();

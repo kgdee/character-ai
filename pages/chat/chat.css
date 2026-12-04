@@ -1,4 +1,12 @@
 @scope (.chat-page) {
+  .navbar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
   .chat-body {
     flex: 1;
     position: relative;
@@ -41,7 +49,7 @@
     padding: 12px 16px;
     border-radius: 12px;
     background-color: rgba(0, 0, 0, 0.7);
-    color: var(--text-color);
+    color: var(--color-text);
     line-height: 1.5;
     font-size: 0.95rem;
     word-wrap: break-word;
@@ -53,8 +61,8 @@
   }
 
   .message.user .text-box {
-    background-color: var(--blue);
-    color: var(--text-color);
+    background-color: var(--color-info);
+    color: var(--color-text);
     border-bottom-right-radius: 2px;
   }
 
@@ -71,7 +79,7 @@
     font-size: 1.2rem;
     padding: 5px;
     background-color: transparent;
-    color: var(--text-color);
+    color: var(--color-text);
   }
 
   .message.user .text-box .actions {
@@ -79,38 +87,55 @@
     right: 0;
   }
 
-  .message-input {
-    position: relative;
-    display: flex;
-    gap: 5px;
-    padding: 16px;
-    border-top: 1px solid var(--border-color);
+  @scope (.message-input) {
+    :scope {
+      position: relative;
+      display: flex;
+      gap: 5px;
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    textarea {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      resize: none;
+      min-height: 44px;
+      max-height: 44px;
+      line-height: 1.4;
+    }
+
+    .go-on-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      transform: translateY(calc(-100% - 10px));
+      padding: 5px 10px;
+      font-size: 1.5rem;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      border-right: none;
+      border-radius: 50px 0 0 50px;
+    }
   }
 
-  .message-input textarea {
-    flex: 1;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background-color: var(--label-color);
-    color: var(--text-color);
-    resize: none;
-    min-height: 44px;
-    max-height: 44px;
-    line-height: 1.4;
-  }
-
-  .message-input .go-on-btn {
+  .msg-overlay {
     position: absolute;
-    top: 0;
-    right: 0;
-    transform: translateY(calc(-100% - 10px));
-    padding: 5px 10px;
-    font-size: 1.5rem;
-    background-color: rgba(0, 0, 0, 0.5);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
-    border-right: none;
-    border-radius: 50px 0 0 50px;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background-color: var(--color-bg);
+  }
+
+  .msg-overlay .link {
+    color: var(--color-info);
   }
 }

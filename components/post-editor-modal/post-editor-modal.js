@@ -6,6 +6,7 @@ const PostEditorModal = (() => {
   const imagesInput = element.querySelector(".images-input input");
   const imagePreview = element.querySelector(".images-input .preview");
   const titleInput = element.querySelector(".title-input input");
+  const genderInput = form.elements.gender;
   const introInput = element.querySelector(".intro-input textarea");
   const greetingInput = element.querySelector(".greeting-input textarea");
   const backgroundInput = element.querySelector(".background-input textarea");
@@ -56,6 +57,7 @@ const PostEditorModal = (() => {
 
   function fill() {
     titleInput.value = currentPost.title;
+    genderInput.value = currentPost.gender;
     introInput.value = currentPost.intro;
     greetingInput.value = currentPost.greeting;
     backgroundInput.value = currentPost.background;
@@ -66,13 +68,8 @@ const PostEditorModal = (() => {
 
   function clear() {
     currentPost = null;
-
-    titleInput.value = "";
-    introInput.value = "";
-    greetingInput.value = "";
-    backgroundInput.value = "";
-
-    clearImage();
+    form.reset();
+    updateImagePreview();
   }
 
   function clearImage() {
@@ -96,6 +93,7 @@ const PostEditorModal = (() => {
   function createPost() {
     return {
       title: titleInput.value,
+      gender: genderInput.value,
       intro: introInput.value,
       greeting: greetingInput.value,
       background: backgroundInput.value,

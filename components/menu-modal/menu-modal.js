@@ -1,6 +1,17 @@
 const MenuModal = (() => {
   const element = document.querySelector(".app > .menu-modal");
 
+  updateUI();
+
+  function updateUI() {
+    const isHomePage = window.location.pathname.includes(
+      "/pages/home/home.html",
+    );
+    element
+      .querySelector(`[data-item-id="go-home"]`)
+      .classList.toggle("hidden", isHomePage);
+  }
+
   function open() {
     element.classList.toggle("hidden", false);
   }

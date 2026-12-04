@@ -28,7 +28,8 @@
   --color-blue: #3f51b5;
 }
 
-.dark-theme {
+.dark-theme,
+.force-dark-theme {
   --color-bg: #222;
   --color-surface: #2c2c2c;
   --color-text: #eee;
@@ -83,7 +84,8 @@ button {
 }
 
 input,
-textarea, select {
+textarea,
+select {
   font-family: "Poppins", sans-serif;
   padding: 5px;
   background-color: var(--color-bg);
@@ -94,13 +96,6 @@ textarea, select {
 
 textarea {
   resize: none;
-}
-
-.center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
 }
 
 .truncated {

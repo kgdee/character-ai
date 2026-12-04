@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Character Chat</title>
+    <title>Character AI</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link
       rel="stylesheet"
@@ -42,7 +42,7 @@
     <div class="app">
       <div data-component-id="navbar"></div>
 
-      <main class="container">
+      <main class="container force-dark-theme">
         <div class="chat-body">
           <div class="messages-display"></div>
           <div class="message ai typing-indicator hidden">
@@ -73,6 +73,12 @@
       <div data-component-id="post-editor-modal"></div>
       <div data-component-id="profile-modal"></div>
       <div data-component-id="confirm-modal"></div>
+
+      <div class="msg-overlay hidden">
+        Character not found.
+        <div class="link" onclick="navigate('home')">Go to Homepage</div>
+      </div>
+
       <div data-component-id="toast"></div>
       <div data-component-id="loading-overlay"></div>
     </div>

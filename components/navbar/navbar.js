@@ -1,10 +1,15 @@
 const Navbar = (() => {
   const element = document.querySelector(".navbar");
-  const titleEl = element.querySelector(".logo span");
+  
+  function changeLogoAction(action) {
+    const logo = element.querySelector(".logo")
+    logo.onclick = action
+  }
 
   function changeTitle(title) {
+    const titleEl = element.querySelector(".logo span");
     titleEl.textContent = title || "Ch. Chat";
   }
 
-  return { changeTitle };
+  return { changeLogoAction, changeTitle };
 })();

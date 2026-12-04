@@ -15,9 +15,8 @@ const PostModal = (() => {
     await withLoading(
       async () => {
         currentPost = getPost(postId);
-        const author = await Firebase.getUser(authorId);
 
-        titleEl.textContent = `${getUserName(author)}'s post`;
+        titleEl.textContent = `${currentPost.authorName}'s post`;
 
         refresh();
 
@@ -25,7 +24,7 @@ const PostModal = (() => {
 
         element.classList.toggle("hidden", false);
       },
-      { isDisabled: force },
+      { isDisabled: force }
     );
   }
 

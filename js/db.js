@@ -18,7 +18,7 @@ const Supabase = (() => {
           // Get the fresh Firebase JWT
           return await currentAuthUser.getIdToken();
         },
-      },
+      }
     );
   }
 
@@ -69,7 +69,9 @@ const Supabase = (() => {
 
     path = `${basePath}/${currentAuthUser.uid}/${path}`;
 
-    const apiUrl = `https://kgdee-supabase-functions.netlify.app/.netlify/functions/delete-storage-item?bucket_name=files&path=${encodeURIComponent(path)}`;
+    const apiUrl = `https://kgdee-supabase-functions.netlify.app/.netlify/functions/delete-storage-item?bucket_name=files&path=${encodeURIComponent(
+      path
+    )}`;
     const response = await fetch(apiUrl, {
       method: "DELETE",
     });
@@ -205,10 +207,10 @@ const Firebase = (() => {
           data[key].map(async (file, i) => {
             const fileUrl = await Supabase.uploadFile(
               file,
-              `posts/${docRef.id}/image_${i + 1}.png`,
+              `posts/${docRef.id}/image_${i + 1}.png`
             );
             return fileUrl;
-          }),
+          })
         );
       }
     }
@@ -216,11 +218,6 @@ const Firebase = (() => {
     await docRef.set(data);
 
     console.log("Document set successfully.");
-  }
-
-  function getUserName() {
-    const user = currentUser;
-    return user.name || user.displayName || user.email || "Anonymous User";
   }
 
   function getUserAvatarUrl() {
@@ -290,7 +287,7 @@ const Firebase = (() => {
           onLoaded(user);
         }
       },
-      (error) => handleError(error),
+      (error) => handleError(error)
     );
   }
 
@@ -313,7 +310,7 @@ const Firebase = (() => {
           updateUI();
         }
       },
-      (error) => handleError(error),
+      (error) => handleError(error)
     );
   }
 
@@ -331,7 +328,7 @@ const Firebase = (() => {
 
           onLoaded(users);
         },
-        (error) => handleError(error),
+        (error) => handleError(error)
       );
   }
 
@@ -343,13 +340,13 @@ const Firebase = (() => {
     if (avatarFile) {
       userData.avatarUrl = await Supabase.uploadFile(
         avatarFile,
-        "profile/avatar.png",
+        "profile/avatar.png"
       );
     }
     if (bannerFile) {
       userData.bannerUrl = await Supabase.uploadFile(
         bannerFile,
-        "profile/banner.png",
+        "profile/banner.png"
       );
     }
 
@@ -360,7 +357,7 @@ const Firebase = (() => {
           ...userData,
           timestamp: firebase.firestore.FieldValue.serverTimestamp(),
         },
-        { merge: true },
+        { merge: true }
       );
 
       notify("User updated successfully.");
@@ -407,13 +404,13 @@ const Firebase = (() => {
 
       batch.update(followerRef, {
         followingCount: firebase.firestore.FieldValue.increment(
-          followMode ? 1 : -1,
+          followMode ? 1 : -1
         ),
       });
 
       batch.update(followingRef, {
         followerCount: firebase.firestore.FieldValue.increment(
-          followMode ? 1 : -1,
+          followMode ? 1 : -1
         ),
       });
 
@@ -477,7 +474,7 @@ const Firebase = (() => {
       },
       (error) => {
         handleError(error);
-      },
+      }
     );
   }
 
@@ -490,7 +487,7 @@ const Firebase = (() => {
       if (imageFile) {
         imageUrl = await Supabase.uploadFile(
           imageFile,
-          `posts/${id}/image.png`,
+          `posts/${id}/image.png`
         );
       }
 
@@ -498,7 +495,7 @@ const Firebase = (() => {
         .doc(id)
         .set({
           authorId: currentUser.id,
-          authorName: getUserName(),
+          authorName: currentUser.name,
           avatarUrl: getUserAvatarUrl(),
           content: postData.content || "",
           ...(imageUrl ? { imageUrl } : {}),
@@ -532,7 +529,7 @@ const Firebase = (() => {
     try {
       const postData = {
         authorId: currentUser.id,
-        authorName: getUserName(),
+        authorName: currentUser.name,
         avatarUrl: getUserAvatarUrl(),
         ...data,
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
@@ -642,7 +639,7 @@ const Firebase = (() => {
         postId: postId,
         parentId: null,
         authorId: currentUser.id,
-        authorName: getUserName(),
+        authorName: currentUser.name,
         avatarUrl: getUserAvatarUrl(),
         text: data.text,
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
@@ -704,7 +701,7 @@ const Firebase = (() => {
 
           onLoaded(comments);
         },
-        (error) => handleError(error),
+        (error) => handleError(error)
       );
   }
 

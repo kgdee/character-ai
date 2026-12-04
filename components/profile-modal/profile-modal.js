@@ -21,12 +21,10 @@ const ProfileModal = (() => {
 
   async function open() {
     await withLoading(async () => {
-      const user = (await Firebase.getUser(currentUser.id)) || currentUser;
-
       avatarPreview.src =
-        Avatar.getImageUrl(user) || "/assets/images/default-avatar.jpg";
-      nameInput.value = user?.name || "";
-      bioInput.value = user?.bio || "";
+        currentUser?.avatarUrl || "/assets/images/default-avatar.jpg";
+      nameInput.value = currentUser.name || "";
+      bioInput.value = currentUser?.bio || "";
 
       element.classList.toggle("hidden", false);
     });

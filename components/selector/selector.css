@@ -1,0 +1,33 @@
+@scope (.selector) {
+  :scope {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .items {
+    display: flex;
+    gap: 5px;
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 100px;
+      padding: 10px;
+      border-radius: 5px;
+      background-color: var(--color-bg);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .item input {
+      width: min-content;
+    }
+
+    .item.selected {
+      background-color: var(--color-primary);
+    }
+  }
+}

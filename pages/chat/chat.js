@@ -1,7 +1,6 @@
 const ChatPage = (() => {
   const chatBody = document.querySelector(".chat-body");
   const messagesDisplay = document.querySelector(".messages-display");
-  const systemNotice = document.querySelector(".system-notice");
   const typingIndicator = document.querySelector(".typing-indicator");
   const messageInput = document.querySelector(".message-input textarea");
   const audioPlayer = document.getElementById("audioPlayer");
@@ -9,18 +8,40 @@ const ChatPage = (() => {
 
   const goOnMsg = "*You act*";
   const maxMessages = 100;
-  let systemPrompt = "";
+  const systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Narration example: *Example*. Message example: Example`;
 
   let currentMessages = [];
   let currentCharacter = null;
 
   async function init() {
-    applyCharacter(CHARACTERS[0]);
-    // initChat();
+    await checkUrl();
+    initChat();
+    Navbar.changeLogoAction(toggleChatBody);
   }
 
   function getGeminiApiUrl() {
     return `https://generativelanguage.googleapis.com/v1beta/models/${currentSettings.model}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+  }
+
+  async function checkUrl() {
+    const postId = urlParams.get("post_id");
+
+    if (postId) {
+      const post = await Firebase.getPost(postId);
+      if (!post) {
+        navigate();
+        return;
+      }
+
+      if (
+        !post.images ||
+        (Array.isArray(post.images) && post.images.length <= 0)
+      ) {
+        post.images = ["/assets/images/default-avatar.jpg"];
+      }
+
+      currentCharacter = formatCharacter(post);
+    }
   }
 
   function initChat() {
@@ -124,25 +145,10 @@ const ChatPage = (() => {
   function updateUI() {
     renderMessages();
 
-    systemNotice.classList.toggle(
-      "hidden",
-      currentCharacter || currentMessages.length > 0,
-    );
+    document.body.style.background = `url("${currentCharacter.images[0]}") top center / cover no-repeat fixed`;
 
-    document.body.style.background = currentCharacter?.image
-      ? `url("${currentCharacter.image}") top center / cover no-repeat fixed`
-      : "";
-
-    document.title = `${currentCharacter?.name ? `${currentCharacter.name} - ` : ""}Character Chat`;
-    Navbar.changeTitle(currentCharacter?.name);
-  }
-
-  function applyCharacter(character) {
-    currentCharacter = formatCharacter(character);
-
-    systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Narration example: *Example*. Message example: Example`;
-
-    initChat();
+    document.title = `${currentCharacter.title} - Character AI`;
+    Navbar.changeTitle(currentCharacter.title);
   }
 
   function scrollChat(isSmooth = false) {
@@ -153,8 +159,6 @@ const ChatPage = (() => {
   }
 
   function appendMessage(data) {
-    systemNotice.classList.add("hidden");
-
     messagesDisplay.insertAdjacentHTML("beforeend", createMessageHTML(data));
 
     if (data.role !== "user") listenMessage(data.id);
@@ -172,10 +176,22 @@ const ChatPage = (() => {
       ${text}
     </div>
     <div class="actions">
-      <button onclick="ChatPage.listenMessage('${data.id}')"><i class="bi bi-volume-up"></i></button>
-      <button onclick="ChatPage.copyMessage('${data.id}')"><i class="bi bi-copy"></i></button>
-      ${!isUser ? `<button onclick="ChatPage.redoMessage('${data.id}')"><i class="bi bi-arrow-clockwise"></i></button>` : ""}
-      ${isUser ? `<button onclick="ChatPage.deleteMessage('${data.id}', true)"><i class="bi bi-trash"></i></button>` : ""}
+      <button onclick="ChatPage.listenMessage('${
+        data.id
+      }')"><i class="bi bi-volume-up"></i></button>
+      <button onclick="ChatPage.copyMessage('${
+        data.id
+      }')"><i class="bi bi-copy"></i></button>
+      ${
+        !isUser
+          ? `<button onclick="ChatPage.redoMessage('${data.id}')"><i class="bi bi-arrow-clockwise"></i></button>`
+          : ""
+      }
+      ${
+        isUser
+          ? `<button onclick="ChatPage.deleteMessage('${data.id}', true)"><i class="bi bi-trash"></i></button>`
+          : ""
+      }
     </div>
   </div>`;
 

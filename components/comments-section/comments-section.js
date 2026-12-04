@@ -10,24 +10,33 @@ const CommentsSection = (() => {
       comments
         .map(
           (comment) => `
-      <div class="item" data-id="${comment.id}">
-        ${Avatar.createHTML(comment)}
-        <div class="content">
-          <div class="title">${escapeHTML(comment.authorName)} <span>${formatTime(comment.timestamp)}</span></div>
-          <p class="text">${escapeHTML(comment.text)}</p>
-          <div class="actions">
-            <button class="like-btn" onclick="CommentsSection.reactComment('${comment.id}', 'like')">
-              <i class="bi bi-hand-thumbs-up"></i>
-              <span>${comment.reactions?.like || 0}</span>
-            </button>
-            <button class="dislike-btn" onclick="CommentsSection.reactComment('${comment.id}', 'dislike')">
-              <i class="bi bi-hand-thumbs-down"></i>
-              <span>${comment.reactions?.dislike || 0}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    `,
+            <div class="item" data-id="${comment.id}">
+              <my-avatar name="${comment.authorName}" src="${
+            comment.avatarUrl
+          }"></my-avatar>
+
+              <div class="content">
+                <div class="title">${escapeHTML(
+                  comment.authorName
+                )} <span>${formatTime(comment.timestamp)}</span></div>
+                <p class="text">${escapeHTML(comment.text)}</p>
+                <div class="actions">
+                  <button class="like-btn" onclick="CommentsSection.reactComment('${
+                    comment.id
+                  }', 'like')">
+                    <i class="bi bi-hand-thumbs-up"></i>
+                    <span>${comment.reactions?.like || 0}</span>
+                  </button>
+                  <button class="dislike-btn" onclick="CommentsSection.reactComment('${
+                    comment.id
+                  }', 'dislike')">
+                    <i class="bi bi-hand-thumbs-down"></i>
+                    <span>${comment.reactions?.dislike || 0}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `
         )
         .join("") || `<div class="message center">No comments</div>`;
   }

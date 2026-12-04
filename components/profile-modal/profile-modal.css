@@ -6,8 +6,13 @@
     gap: 10px;
   }
 
+  .modal-body > * {
+    width: 100%;
+  }
+
   .avatar-input {
     cursor: pointer;
+    width: max-content;
   }
 
   .avatar-preview {
@@ -62,7 +67,7 @@
     background-color: var(--color-primary);
     color: white;
     border-radius: 50%;
-    padding: 8px;
-    font-size: 1.5rem;
+    padding: 5px;
+    font-size: 1.2rem;
   }
 }
