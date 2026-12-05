@@ -1,6 +1,36 @@
-const PostCard = (() => {
-  function createHTML(post) {
-    post = formatCharacter(post);
+class MyPostCard extends HTMLElement {
+  constructor() {
+    super();
+    this.initialized = false;
+  }
+
+  async connectedCallback() {
+    if (this.initialized) return;
+    this.initialized = true;
+
+    // Load HTML
+    const html = await fetch("/components/post-card/post-card.html").then((r) =>
+      r.text()
+    );
+    this.innerHTML = html;
+
+    this.element = this.firstElementChild;
+
+    this.update();
+  }
+
+  async update() {
+    const postId = this.getAttribute("post-id");
+    if (!postId) return;
+
+    this.post = await getPost(postId);
+    if (!this.post) return;
+
+    this.element.innerHTML = this.createHTML();
+  }
+
+  createHTML() {
+    const post = formatCharacter(this.post);
     const isOwner = post.authorId === currentUser?.id;
     const authorName = post.authorName;
     const timeString = formatTime(post.timestamp);
@@ -9,61 +39,72 @@ const PostCard = (() => {
     const images = post.images?.map((item) => getFreshUrl(item));
     const imageUrl =
       images?.length > 0 ? images[0] : "/assets/images/default-avatar.jpg";
+    const shouldShowActions = this.hasAttribute("actions");
+    const shouldShowCredit = this.hasAttribute("credit");
 
     return `
-      <div class="post-card" onclick="navigate('chat', 'post_id=${post.id}')">
-        <img src="${images[0]}" class="image">
+      <div class="content">
+        <img src="${
+          images[0]
+        }" class="image" onclick="navigate('chat', 'post_id=${post.id}')">
       
         <div class="info">
           <div class="title">${title}</div>
+          <div class="credit ${currentUser.role || ""} ${
+      shouldShowCredit ? "" : "hidden"
+    }" onclick="navigate('profile', 'user_id=${
+      post.authorId
+    }')">By @${authorName}</div>
           <div class="intro">${intro}</div>
         </div>
+      </div>
 
-        <div class="actions">
-          <button onclick="PostCard.reactPost('${post.id}', 'like')">
-            <i class="bi bi-hand-thumbs-up"></i>
-            <span>${post.reactions?.like || 0}</span>
-          </button>
-          <button onclick="PostCard.reactPost('${post.id}', 'dislike')">
-            <i class="bi bi-hand-thumbs-down"></i>
-            <span>${post.reactions?.dislike || 0}</span>
-          </button>
-          <button onclick="PostModal.open('${post.authorId}', '${post.id}')">
-            <i class="bi bi-chat"></i>
-            <span>${post.commentCount || 0}</span>
-          </button>
-          <button onclick="PostCard.sharePost('${post.id}')">
-            <i class="bi bi-share"></i>
-            <span>${post.shareCount || 0}</span>
-          </button>
-          <button class="${
-            !isOwner ? "hidden" : ""
-          }" onclick="PostEditorModal.open('${post.id}')">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="${
-            !isOwner ? "hidden" : ""
-          }" onclick="PostCard.deletePost('${post.id}')">
-            <i class="bi bi-trash"></i>
-          </button>
-        </div>
+      <div class="actions${shouldShowActions ? "" : " hidden"}">
+        <button onclick="this.closest('my-post-card').reactPost('like')">
+          <i class="bi bi-hand-thumbs-up"></i>
+          <span>${post.reactions?.like || 0}</span>
+        </button>
+        <button onclick="this.closest('my-post-card').reactPost('dislike')">
+          <i class="bi bi-hand-thumbs-down"></i>
+          <span>${post.reactions?.dislike || 0}</span>
+        </button>
+        <button>
+          <i class="bi bi-chat"></i>
+          <span>${post.commentCount || 0}</span>
+        </button>
+        <button onclick="this.closest('my-post-card').sharePost()">
+          <i class="bi bi-share"></i>
+          <span>${post.shareCount || 0}</span>
+        </button>
+        <button class="${
+          !isOwner ? "hidden" : ""
+        }" onclick="PostEditorModal.open('${post.id}')">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <button class="${
+          !isOwner ? "hidden" : ""
+        }" onclick="this.closest('my-post-card').deletePost()">
+          <i class="bi bi-trash"></i>
+        </button>
       </div>
     `;
   }
 
-  async function reactPost(postId, type) {
+  async reactPost(type) {
     await withLoading(async () => {
+      const postId = this.post.id;
       await Firebase.reactPost(postId, type);
     });
   }
 
-  async function sharePost(postId) {
+  async sharePost() {
+    const postId = this.post.id;
     const postLink = `${window.location.origin}${window.location.pathname}?post_id=${postId}`;
     await copyText(postLink);
     Toast.show("Share link copied successfully!");
   }
 
-  async function deletePost(postId) {
+  async deletePost() {
     if (isLoading) return;
     const confirmed = await ConfirmModal.confirmAction(
       `Delete post?`,
@@ -72,9 +113,18 @@ const PostCard = (() => {
     if (!confirmed) return;
     loading(true);
 
+    const postId = this.post.id;
     await Firebase.deletePost(postId);
     loading(false);
   }
 
-  return { createHTML, reactPost, sharePost, deletePost };
-})();
+  static get observedAttributes() {
+    return ["post-id", "actions"];
+  }
+
+  attributeChangedCallback() {
+    if (this.element) this.update();
+  }
+}
+
+customElements.define("my-post-card", MyPostCard);

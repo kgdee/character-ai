@@ -107,7 +107,13 @@ const Firebase = (() => {
   let db;
   let auth;
 
-  let unsubscribe = { posts: null, comments: null, users: null, user: null };
+  let unsubscribe = {
+    posts: null,
+    post: null,
+    comments: null,
+    users: null,
+    user: null,
+  };
 
   const basePath = `projects/${PROJECT_NAME}`;
 
@@ -122,7 +128,9 @@ const Firebase = (() => {
     if (customToken) await signInWithCustomToken(customToken);
 
     // Listen for auth state changes
-    auth.onAuthStateChanged(onAuthStateChanged);
+    auth.onAuthStateChanged(async (user) => {
+      await onAuthStateChanged(user);
+    });
   }
 
   async function signInWithCustomToken(token) {
@@ -136,6 +144,11 @@ const Firebase = (() => {
     } catch (error) {
       handleError(error);
     }
+  }
+
+  async function getUserRole() {
+    const idTokenResult = await currentAuthUser.getIdTokenResult();
+    return idTokenResult.claims.role;
   }
 
   async function logout() {
@@ -232,6 +245,7 @@ const Firebase = (() => {
 
       let userData = {
         id: userId,
+        role: await getUserRole(),
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
       };
 
@@ -471,6 +485,26 @@ const Firebase = (() => {
         });
 
         onLoaded(posts);
+      },
+      (error) => {
+        handleError(error);
+      }
+    );
+  }
+
+  function loadPost(postId, onLoaded) {
+    const postRef = getCollection("posts").doc(postId);
+
+    if (unsubscribe[`post_${postId}`]) unsubscribe[`post_${postId}`]();
+
+    unsubscribe[`post_${postId}`] = postRef.onSnapshot(
+      (doc) => {
+        if (doc.exists) {
+          const post = { id: doc.id, ...doc.data() };
+          onLoaded(post);
+        } else {
+          onLoaded(null);
+        }
       },
       (error) => {
         handleError(error);
@@ -772,6 +806,7 @@ const Firebase = (() => {
     createPost,
     getPost,
     loadPosts,
+    loadPost,
     setPost,
     deletePost,
     reactPost,

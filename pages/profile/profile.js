@@ -47,14 +47,14 @@ const ProfilePage = (() => {
   function onPostsLoaded(posts) {
     currentPosts = posts;
     renderPosts();
-    PostModal.refresh();
   }
 
   function renderPosts(posts) {
     posts = posts || currentPosts;
     postsGrid.innerHTML =
-      posts.map((post) => PostCard.createHTML(post)).join("") ||
-      `<div class="message center">No posts</div>`;
+      posts
+        .map((post) => `<my-post-card post-id="${post.id}"></my-post-card>`)
+        .join("") || `<div class="message">No posts</div>`;
   }
 
   async function updateUI() {
@@ -77,7 +77,7 @@ const ProfilePage = (() => {
       profileCard.innerHTML = `
       <div class="details">
         <my-avatar name="${targetUser.name}" src="${
-        targetUser.avatarUrl
+        targetUser.avatarUrl || ""
       }" size="80"></my-avatar>
 
         <div class="info">

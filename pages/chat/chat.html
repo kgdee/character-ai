@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -12,8 +12,6 @@
     <link rel="stylesheet" href="/css/utils.css" />
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="chat.css" />
-    <link rel="stylesheet" href="/components/avatar/avatar.css" />
-    <link rel="stylesheet" href="/components/post-card/post-card.css" />
     <script
       src="/vendor/firebasejs-10.10.0/firebase-app-compat.js"
       defer
@@ -32,12 +30,13 @@
     <script src="/js/utils.js" defer></script>
     <script src="/js/db.js" defer></script>
     <script src="/js/main.js" defer></script>
-    <script src="/js/components.js" defer></script>
+    <script src="/js/components-handler.js" defer></script>
     <script src="chat.js" defer></script>
-    <script src="/components/avatar/avatar.js" defer></script>
-    <script src="/components/post-card/post-card.js" defer></script>
   </head>
-  <body class="chat-page">
+  <body
+    class="chat-page"
+    data-components="navbar avatar post-card post-modal comments-section selector menu-modal settings-modal post-editor-modal profile-modal confirm-modal toast loading-overlay"
+  >
     <audio id="audioPlayer" hidden></audio>
     <div class="app">
       <div data-component-id="navbar"></div>
@@ -67,9 +66,7 @@
 
       <div data-component-id="menu-modal"></div>
       <div data-component-id="settings-modal"></div>
-      <div data-component-id="post-modal">
-        <div data-component-id="comments-section"></div>
-      </div>
+      <div data-component-id="post-modal"></div>
       <div data-component-id="post-editor-modal"></div>
       <div data-component-id="profile-modal"></div>
       <div data-component-id="confirm-modal"></div>

@@ -22,23 +22,34 @@ class MySelector extends HTMLElement {
   }
 
   update() {
-    const name = this.getAttribute("name") || "Selector";
-    const items = this.getAttribute("items")?.split(" ") || [];
+    this.name = this.getAttribute("name") || "Selector";
+    this.items = this.getAttribute("items")?.split(" ") || [];
+    this.value = this.getAttribute("value") || items[0];
 
-    this.titleEl.textContent = this.capitalize(name);
+    this.updateUI();
+  }
 
-    this.itemsEl.innerHTML = items
+  updateUI() {
+    this.titleEl.textContent = this.capitalize(this.name);
+
+    this.itemsEl.innerHTML = this.items
       .map(
-        (item, i) => `
-        <label class="item">
-            <input type="radio" name="${name}" value="${item}"${
-          i === 0 ? " checked" : ""
-        } />
+        (item) => `
+        <div class="item${
+          this.value === item ? " selected" : ""
+        }" onclick="this.closest('my-selector').select('${item}')">
+          <div class="radio"></div>
           ${this.capitalize(item)}
-        </label>    
+        </div>    
     `
       )
       .join("");
+  }
+
+  select(value) {
+    this.value = value;
+
+    this.updateUI();
   }
 
   capitalize(str) {
@@ -46,7 +57,7 @@ class MySelector extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ["name", "items"];
+    return ["name", "items", "value"];
   }
 
   attributeChangedCallback() {

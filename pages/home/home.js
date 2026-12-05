@@ -14,7 +14,7 @@ const HomePage = (() => {
     const postId = urlParams.get("post_id");
 
     if (postId) {
-      const post = await Firebase.getPost(postId);
+      const post = await getPost(postId);
       if (!post) return;
 
       await Firebase.countPostShare(post.id);
@@ -29,14 +29,14 @@ const HomePage = (() => {
   function onPostsLoaded(posts) {
     currentPosts = posts;
     renderPosts();
-    PostModal.refresh();
   }
 
   function renderPosts(posts) {
     posts = posts || currentPosts;
     postsGrid.innerHTML =
-      posts.map((post) => PostCard.createHTML(post)).join("") ||
-      `<div class="message center">No posts</div>`;
+      posts
+        .map((post) => `<my-post-card post-id="${post.id}"></my-post-card>`)
+        .join("") || `<div class="message center">No posts</div>`;
   }
 
   function updateUI() {}
@@ -60,7 +60,9 @@ const HomePage = (() => {
           ${Avatar.createHTML(user)}
         </div>
         <div class="name">${escapeHTML(user.name)}</div>
-        <button class="button action-btn" onclick="followUser('${user.id}')">${!isFollowed ? "Follow" : "Unfollow"}</button>
+        <button class="button action-btn" onclick="followUser('${user.id}')">${
+        !isFollowed ? "Follow" : "Unfollow"
+      }</button>
       </div>
     `;
     }

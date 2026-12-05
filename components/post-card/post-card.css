@@ -13,6 +13,7 @@
     aspect-ratio: 4/5;
     object-fit: cover;
     object-position: top;
+    cursor: pointer;
   }
 
   .info {
@@ -24,6 +25,16 @@
 
   .title {
     font-weight: bold;
+  }
+
+  .credit {
+    text-decoration: underline;
+    cursor: pointer;
+    color: var(--color-text-muted);
+  }
+
+  .credit.admin {
+    color: var(--color-primary);
   }
 
   .intro {

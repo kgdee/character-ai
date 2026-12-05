@@ -16,7 +16,10 @@ const ChatPage = (() => {
   async function init() {
     await checkUrl();
     initChat();
-    Navbar.changeLogoAction(toggleChatBody);
+
+    Navbar.changeLogoAction(() =>
+      PostModal.open(currentCharacter.id, currentCharacter.authorId)
+    );
   }
 
   function getGeminiApiUrl() {
@@ -27,7 +30,7 @@ const ChatPage = (() => {
     const postId = urlParams.get("post_id");
 
     if (postId) {
-      const post = await Firebase.getPost(postId);
+      const post = await getPost(postId);
       if (!post) {
         navigate();
         return;
@@ -53,7 +56,7 @@ const ChatPage = (() => {
       addMessage(
         "user",
         `(OOC: Your role: "${currentCharacter.intro}. ${currentCharacter.background}". Scenario: "You meet me (a male stranger)")`,
-        false,
+        false
       );
       addMessage("model", currentCharacter.greeting);
     }
@@ -92,7 +95,7 @@ const ChatPage = (() => {
     if (showConfirm) {
       const confirmed = await ConfirmModal.confirmAction(
         `Delete message?`,
-        "This action cannot be undone.",
+        "This action cannot be undone."
       );
       if (!confirmed) return;
     }
@@ -109,7 +112,7 @@ const ChatPage = (() => {
   async function redoMessage(messageId) {
     const confirmed = await ConfirmModal.confirmAction(
       `Redo message?`,
-      "This action cannot be undone.",
+      "This action cannot be undone."
     );
     if (!confirmed) return;
 
@@ -120,7 +123,7 @@ const ChatPage = (() => {
   async function restartChat() {
     const confirmed = await ConfirmModal.confirmAction(
       `Restart this chat?`,
-      "This will clear your conversation and start a new session.",
+      "This will clear your conversation and start a new session."
     );
     if (!confirmed) return;
 
@@ -136,7 +139,7 @@ const ChatPage = (() => {
 
     messagesDisplay.innerHTML = messages
       .map((item) =>
-        item.parts[0].text === goOnMsg ? "" : createMessageHTML(item),
+        item.parts[0].text === goOnMsg ? "" : createMessageHTML(item)
       )
       .join("");
     scrollChat();
@@ -243,7 +246,7 @@ const ChatPage = (() => {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
           errorData.error?.message ||
-            `API Request failed with status ${response.status}`,
+            `API Request failed with status ${response.status}`
         );
       }
 

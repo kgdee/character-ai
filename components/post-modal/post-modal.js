@@ -1,31 +1,27 @@
 const PostModal = (() => {
   const element = document.querySelector(".post-modal");
   const titleEl = element.querySelector(".modal-title");
-  const postCardContainer = document.querySelector(".post-card-container");
+  const postCard = element.querySelector("my-post-card");
+  const commentsSection = element.querySelector("my-comments-section");
 
   let currentPost = null;
 
-  function refresh() {
-    if (!currentPost) return;
-    currentPost = getPost(currentPost.id);
-    postCardContainer.innerHTML = PostCard.createHTML(currentPost);
+  async function open(postId) {
+    loadingWithOverlay(true);
+    Firebase.loadPost(postId, onPostLoaded);
   }
 
-  async function open(authorId, postId, force = false) {
-    await withLoading(
-      async () => {
-        currentPost = getPost(postId);
+  async function onPostLoaded(post) {
+    currentPost = post;
 
-        titleEl.textContent = `${currentPost.authorName}'s post`;
+    titleEl.textContent = `${currentPost.authorName}'s post`;
 
-        refresh();
+    postCard.setAttribute("post-id", currentPost.id);
+    commentsSection.setAttribute("post-id", currentPost.id);
 
-        await CommentsSection.loadComments(currentPost.id);
+    element.classList.toggle("hidden", false);
 
-        element.classList.toggle("hidden", false);
-      },
-      { isDisabled: force }
-    );
+    loadingWithOverlay(false);
   }
 
   function close() {
@@ -33,5 +29,5 @@ const PostModal = (() => {
     currentPost = null;
   }
 
-  return { open, close, refresh };
+  return { open, close };
 })();

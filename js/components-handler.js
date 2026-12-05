@@ -1,4 +1,4 @@
-const Components = (() => {
+const ComponentsHandler = (() => {
   async function loadTemplate(id) {
     const element = document.querySelector(`[data-component-id="${id}"]`);
     const htmlText = await fetchText(`/components/${id}/${id}.html`);
@@ -7,7 +7,7 @@ const Components = (() => {
     return newElement;
   }
 
-  function loadResources(id) {
+  function loadHeadEls(id) {
     const basePath = `/components/${id}/${id}`;
 
     return new Promise((resolve, reject) => {
@@ -26,15 +26,24 @@ const Components = (() => {
     });
   }
 
-  async function loadSingletons() {
-    const els = Array.from(document.querySelectorAll("[data-component-id]"));
-    const ids = els.map((el) => el.getAttribute("data-component-id"));
+  async function loadTemplates() {
+    const els = document.querySelectorAll(`[data-component-id]`);
+    const ids = Array.from(els).map((el) =>
+      el.getAttribute("data-component-id")
+    );
 
     for (const id of ids) {
       await loadTemplate(id);
-      await loadResources(id);
     }
   }
 
-  return { loadSingletons };
+  async function loadResources() {
+    const ids = document.body.getAttribute("data-components")?.split(" ") || [];
+
+    for (const id of ids) {
+      await loadHeadEls(id);
+    }
+  }
+
+  return { loadTemplates, loadResources };
 })();

@@ -12,8 +12,6 @@
     <link rel="stylesheet" href="/css/utils.css" />
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="profile.css" />
-    <link rel="stylesheet" href="/components/avatar/avatar.css" />
-    <link rel="stylesheet" href="/components/post-card/post-card.css" />
     <script
       src="/vendor/firebasejs-10.10.0/firebase-app-compat.js"
       defer
@@ -32,12 +30,10 @@
     <script src="/js/utils.js" defer></script>
     <script src="/js/db.js" defer></script>
     <script src="/js/main.js" defer></script>
-    <script src="/js/components.js" defer></script>
+    <script src="/js/components-handler.js" defer></script>
     <script src="profile.js" defer></script>
-    <script src="/components/avatar/avatar.js" defer></script>
-    <script src="/components/post-card/post-card.js" defer></script>
   </head>
-  <body>
+  <body data-components="navbar avatar post-card selector menu-modal settings-modal post-editor-modal profile-modal confirm-modal toast loading-overlay">
     <div class="app profile-page">
       <div data-component-id="navbar"></div>
 

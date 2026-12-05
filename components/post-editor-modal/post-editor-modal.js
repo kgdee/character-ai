@@ -6,7 +6,7 @@ const PostEditorModal = (() => {
   const imagesInput = element.querySelector(".images-input input");
   const imagePreview = element.querySelector(".images-input .preview");
   const titleInput = element.querySelector(".title-input input");
-  const genderInput = form.elements.gender;
+  const genderInput = element.querySelector(".gender-input")
   const introInput = element.querySelector(".intro-input textarea");
   const greetingInput = element.querySelector(".greeting-input textarea");
   const backgroundInput = element.querySelector(".background-input textarea");
@@ -14,11 +14,11 @@ const PostEditorModal = (() => {
   imagesInput.onchange = () => updateImagePreview();
 
   let currentPost = null;
-
-  function open(postId) {
+  
+  async function open(postId) {
     clear();
     if (postId) {
-      currentPost = getPost(postId);
+      currentPost = await getPost(postId);
       titleEl.textContent = `Edit post`;
       fill();
     } else {

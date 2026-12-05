@@ -19,10 +19,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   loading(true);
 
-  await Components.loadSingletons();
-
   await Firebase.init(onAuthStateChanged);
   Supabase.init();
+
+  await ComponentsHandler.loadTemplates();
+  await ComponentsHandler.loadResources();
 
   updateUI();
 });
@@ -200,8 +201,11 @@ function goToProfilePage(userId) {
   navigate("profile", `user_id=${userId}`);
 }
 
-function getPost(postId) {
-  return structuredClone(currentPosts.filter((post) => post.id === postId)[0]);
+async function getPost(postId) {
+  const post =
+    currentPosts.filter((post) => post.id === postId)[0] ||
+    (await Firebase.getPost(postId));
+  return structuredClone(post);
 }
 
 async function logout() {
