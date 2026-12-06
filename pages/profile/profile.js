@@ -85,7 +85,9 @@ const ProfilePage = (() => {
       }" size="80"></my-avatar>
 
         <div class="info">
-          <div class="name">${escapeHTML(targetUser.name)}</div>
+          <div class="name ${targetUser.role || ""}">${escapeHTML(
+        targetUser.name
+      )}</div>
           <div class="subtitle">${formatQuantity(
             targetUser?.followerCount || 0,
             "follower"

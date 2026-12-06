@@ -178,18 +178,18 @@ function setVoices() {
 function updateVoiceSelect(el) {
   setVoices();
 
-  el.innerHTML = `<option value="">None</option>`;
+  el.innerHTML = `<option value="0">None</option>`;
   el.innerHTML += currentVoices
     .map(
       (voice, i) => `
-    <option value="${i + 1}"${
-        currentSettings.voiceIndex === i + 1 ? " selected" : ""
-      }>
+    <option value="${i + 1}">
       ${voice.name} (${voice.lang})${voice.default ? " — Default" : ""}
     </option>
   `
     )
     .join("");
+
+  el.value = currentSettings.voiceIndex;
 }
 
 if (window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -219,7 +219,7 @@ async function getPost(postId) {
 
 function validateUser() {
   if (!currentUser) {
-    Toast.show("Authentication required. Please log in to continue.");
+    Toast.show("Please log in to continue.");
     return false;
   }
 

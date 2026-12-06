@@ -17,6 +17,9 @@ const PostEditorModal = (() => {
   let currentPost = null;
 
   async function open(postId) {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     clear();
     if (postId) {
       currentPost = await getPost(postId);
@@ -79,7 +82,11 @@ const PostEditorModal = (() => {
 
   function clear() {
     currentPost = null;
+
     form.reset();
+    genderInput.value = "female";
+    visibilityInput.value = "";
+
     updateImagePreview();
   }
 
@@ -98,6 +105,8 @@ const PostEditorModal = (() => {
       img.src = URL.createObjectURL(file);
     } else if (imageUrl) {
       img.src = getFreshUrl(imageUrl);
+    } else {
+      img.src = "/assets/images/default-avatar.jpg";
     }
   }
 

@@ -98,6 +98,10 @@ textarea {
   resize: none;
 }
 
+select {
+  cursor: pointer;
+}
+
 .truncated {
   white-space: nowrap;
   overflow: hidden;

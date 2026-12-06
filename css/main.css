@@ -14,7 +14,7 @@ body {
   height: 100dvh;
 }
 
-.loading-component {
+[data-component-id] {
   display: none !important;
 }
 
@@ -26,6 +26,20 @@ main {
   width: 100%;
   padding: 10px;
   overflow-y: auto;
+}
+
+.name.admin,
+.title.admin,
+.credit.admin {
+  background: linear-gradient(to bottom right, lightblue, darkblue);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+.gradient-btn {
+  background: linear-gradient(to bottom right, #ff6b6b, #5f27cd);
 }
 
 .circle-btn {

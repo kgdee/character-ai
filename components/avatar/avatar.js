@@ -24,12 +24,7 @@ class MyAvatar extends HTMLElement {
   update() {
     const size = this.getAttribute("size") || 40;
 
-    this.fallback.textContent = this.name
-      .trim()
-      .split(/\s+/)
-      .map((word) => word[0])
-      .slice(0, 2)
-      .join("");
+    this.fallback.textContent = this.name.at(0);
 
     if (this.src) {
       this.image.src = this.src;
@@ -43,7 +38,7 @@ class MyAvatar extends HTMLElement {
     }
 
     this.element.style.width = `${size}px`;
-    this.element.style.fontSize = `${size * 0.38}px`;
+    this.element.style.fontSize = `${size * 0.5}px`;
   }
 
   get name() {

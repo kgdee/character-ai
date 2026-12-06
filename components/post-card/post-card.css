@@ -33,10 +33,6 @@
     color: var(--color-text-muted);
   }
 
-  .credit.admin {
-    color: var(--color-primary);
-  }
-
   .intro {
     display: -webkit-box;
     line-clamp: 2;
