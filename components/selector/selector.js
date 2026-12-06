@@ -24,7 +24,6 @@ class MySelector extends HTMLElement {
   update() {
     this.name = this.getAttribute("name") || "Selector";
     this.items = this.getAttribute("items")?.split(" ") || [];
-    this.value = this.getAttribute("value") || items[0];
 
     this.updateUI();
   }
@@ -54,6 +53,14 @@ class MySelector extends HTMLElement {
 
   capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  get value() {
+    return this.getAttribute("value") || this.items[0];
+  }
+
+  set value(value) {
+    this.setAttribute("value", value);
   }
 
   static get observedAttributes() {

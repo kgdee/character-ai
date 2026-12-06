@@ -3,6 +3,8 @@ const ChatPage = (() => {
   const messagesDisplay = document.querySelector(".messages-display");
   const typingIndicator = document.querySelector(".typing-indicator");
   const messageInput = document.querySelector(".message-input textarea");
+  const controlBar = document.querySelector(".control-bar");
+  const dialogueBox = document.querySelector(".dialogue-box");
   const audioPlayer = document.getElementById("audioPlayer");
   const goOnBtn = document.querySelector(".go-on-btn");
 
@@ -81,7 +83,7 @@ const ChatPage = (() => {
       else currentMessages.shift();
     }
 
-    if (shouldDisplay) appendMessage(msgData);
+    if (shouldDisplay) displayMessage(msgData);
   }
 
   function saveMessages() {
@@ -117,7 +119,7 @@ const ChatPage = (() => {
     if (!confirmed) return;
 
     const isDeleted = await deleteMessage(messageId);
-    if (isDeleted) getBotReply();
+    if (isDeleted) handleMessage();
   }
 
   async function restartChat() {
@@ -161,11 +163,18 @@ const ChatPage = (() => {
     });
   }
 
-  function appendMessage(data) {
+  function displayMessage(data) {
     messagesDisplay.insertAdjacentHTML("beforeend", createMessageHTML(data));
 
     if (data.role !== "user") listenMessage(data.id);
     scrollChat(true);
+  }
+
+  function toggleDialogueBox(data) {
+    dialogueBox.innerHTML = data || "";
+
+    dialogueBox.classList.toggle("hidden", !data);
+    chatBody.classList.toggle("hidden", data);
   }
 
   function createMessageHTML(data) {
@@ -216,14 +225,8 @@ const ChatPage = (() => {
     if (force) scrollChat(true);
   }
 
-  async function getBotReply(userPrompt) {
+  async function getBotReply() {
     try {
-      loading(true);
-
-      toggleTypingIndicator(true);
-
-      if (userPrompt) addMessage("user", userPrompt, userPrompt !== goOnMsg);
-
       const payload = {
         contents: currentMessages.map(({ id, ...rest }) => rest),
       };
@@ -257,33 +260,71 @@ const ChatPage = (() => {
         throw new Error("Invalid response format received from the API.");
       }
 
-      addMessage("model", botReply);
-      saveMessages();
-
-      toggleTypingIndicator(false);
-
-      loading(false);
-
       return botReply;
     } catch (error) {
       handleError(error);
     }
   }
 
-  function sendMessage(text) {
-    if (isLoading) return;
+  async function handleMessage(userPrompt) {
+    toggleTypingIndicator(true);
 
-    text = text || messageInput.value.trim();
+    if (userPrompt) addMessage("user", userPrompt, userPrompt !== goOnMsg);
 
-    if (!text) return;
+    const botReply = await getBotReply();
 
-    messageInput.value = "";
+    addMessage("model", botReply);
+    saveMessages();
 
-    getBotReply(text);
+    toggleTypingIndicator(false);
+  }
+
+  async function handleTalk() {
+    toggleChatBody(false);
+
+    const texts = [
+      "You tell me about something.",
+      "You make up things and say it.",
+      "You make up a story and say it.",
+      "You tell me about something surprising.",
+      "You tell me about your recent activites.",
+      "You tell me about yourself.",
+      "You tell me about your past.",
+      "You greet me.",
+    ];
+
+    const message = `*${getRandomItem(
+      texts
+    )} Not based on recent conversation. without action*`;
+
+    addMessage("user", message, false);
+
+    const botReply = await getBotReply();
+
+    currentMessages.pop();
+    toggleDialogueBox(botReply);
+  }
+
+  async function sendMessage(text) {
+    await withLoading(async () => {
+      text = text || messageInput.value.trim();
+
+      if (!text) return;
+
+      messageInput.value = "";
+
+      await handleMessage(text);
+    });
   }
 
   function goOn() {
     sendMessage(goOnMsg);
+  }
+
+  async function talk() {
+    await withLoading(async () => {
+      await handleTalk();
+    });
   }
 
   function listenMessage(messageId) {
@@ -310,8 +351,16 @@ const ChatPage = (() => {
     copyText(message.parts[0].text);
   }
 
-  function toggleChatBody() {
-    messagesDisplay.classList.toggle("invisible");
+  function toggleChatBody(force) {
+    const shouldHide = force !== undefined ? !force : undefined;
+    chatBody.classList.toggle("invisible", shouldHide);
+  }
+
+  function toggleControlBar() {
+    controlBar.children[0].classList.toggle("hidden");
+    controlBar.children[1].classList.toggle("hidden");
+
+    toggleDialogueBox();
   }
 
   async function changeUserName() {
@@ -340,11 +389,14 @@ const ChatPage = (() => {
   return {
     init,
     updateUI,
+    sendMessage,
+    talk,
     listenMessage,
     copyMessage,
     redoMessage,
     deleteMessage,
     toggleChatBody,
+    toggleControlBar,
   };
 })();
 

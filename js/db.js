@@ -476,6 +476,10 @@ const Firebase = (() => {
       postsRef = postsRef.where("authorId", "==", authorId);
     }
 
+    if (!currentUser || currentUser.id !== authorId) {
+      postsRef = postsRef.where("visibility", "==", "public");
+    }
+
     if (unsubscribe.posts) unsubscribe.posts();
     unsubscribe.posts = postsRef.orderBy("timestamp", "desc").onSnapshot(
       (snapshot) => {

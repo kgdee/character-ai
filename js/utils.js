@@ -1,9 +1,9 @@
 const isLocalhost = Boolean(
   window.location.hostname === "localhost" ||
-  window.location.hostname === "[::1]" || // IPv6 loopback
-  window.location.hostname.match(
-    /^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/,
-  ), // 127.0.0.1/8 IPv4 loopback
+    window.location.hostname === "[::1]" || // IPv6 loopback
+    window.location.hostname.match(
+      /^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/
+    ) // 127.0.0.1/8 IPv4 loopback
 );
 
 window.addEventListener("error", (event) => {
@@ -187,7 +187,7 @@ function loadImage(src) {
 
 async function handleImageFile(
   file,
-  { maxSize = 128, outputType = "file" } = {},
+  { maxSize = 128, outputType = "file" } = {}
 ) {
   if (!file) return null;
 
@@ -223,7 +223,7 @@ async function handleImageFile(
     case "file":
       // Convert canvas to Blob, then wrap it in a File object
       const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, mimeType),
+        canvas.toBlob(resolve, mimeType)
       );
       const resultFile = new File([blob], file.name || "image.png", {
         type: mimeType,
@@ -275,10 +275,23 @@ function hasTruthyValue(obj) {
 
 function removeFalsy(obj) {
   return Object.fromEntries(
-    Object.entries(obj).filter(([, value]) => Boolean(value)),
+    Object.entries(obj).filter(([, value]) => Boolean(value))
   );
 }
 
 function removeEmphasized(text) {
   return text.replace(/\s?\*[^*]+\*\s?/g, " ").trim();
+}
+
+function validateRequiredFields(parentEl, names) {
+  for (const name of names) {
+    const inputEl = parentEl.querySelector(`[name="${name}"]`);
+
+    if (!inputEl.value) {
+      alert(`Insufficient data. Please fill out ${name} field.`);
+      return false;
+    }
+  }
+
+  return true;
 }

@@ -59,7 +59,7 @@ function navigate(name, params = "") {
     return;
   }
   const targetPath = `/pages/${name}/${name}.html`;
-  window.location.href = `${targetPath}?${params}`;
+  window.location.href = `${targetPath}${params ? `?${params}` : ""}`;
 }
 
 function protectPage() {

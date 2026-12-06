@@ -6,20 +6,21 @@ const PostEditorModal = (() => {
   const imagesInput = element.querySelector(".images-input input");
   const imagePreview = element.querySelector(".images-input .preview");
   const titleInput = element.querySelector(".title-input input");
-  const genderInput = element.querySelector(".gender-input")
+  const genderInput = element.querySelector(".gender-input");
   const introInput = element.querySelector(".intro-input textarea");
   const greetingInput = element.querySelector(".greeting-input textarea");
   const backgroundInput = element.querySelector(".background-input textarea");
+  const visibilityInput = element.querySelector(".visibility-input");
 
   imagesInput.onchange = () => updateImagePreview();
 
   let currentPost = null;
-  
+
   async function open(postId) {
     clear();
     if (postId) {
       currentPost = await getPost(postId);
-      titleEl.textContent = `Edit post`;
+      titleEl.textContent = `Edit character`;
       fill();
     } else {
       titleEl.textContent = `Create character`;
@@ -40,6 +41,17 @@ const PostEditorModal = (() => {
       return;
     }
 
+    const areFieldsValid = validateRequiredFields(form, [
+      "images",
+      "title",
+      "gender",
+      "intro",
+      "greeting",
+      "visibility",
+    ]);
+
+    if (!areFieldsValid) return;
+
     await withLoading(async () => {
       const newPost = createPost();
       if (newPost.images.length <= 0) delete newPost.images;
@@ -50,8 +62,6 @@ const PostEditorModal = (() => {
       await Firebase.setPost(data);
 
       close();
-
-      console.log("result data", data);
     });
   }
 
@@ -62,6 +72,7 @@ const PostEditorModal = (() => {
     greetingInput.value = currentPost.greeting;
     backgroundInput.value = currentPost.background;
     imagePreview.src = currentPost.images[0];
+    visibilityInput.value = currentPost.visibility;
 
     updateImagePreview();
   }
@@ -98,6 +109,7 @@ const PostEditorModal = (() => {
       greeting: greetingInput.value,
       background: backgroundInput.value,
       images: Array.from(imagesInput.files),
+      visibility: visibilityInput.value,
     };
   }
 

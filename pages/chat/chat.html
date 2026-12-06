@@ -42,25 +42,45 @@
       <div data-component-id="navbar"></div>
 
       <main class="container force-dark-theme">
-        <div class="chat-body">
-          <div class="messages-display"></div>
-          <div class="message ai typing-indicator hidden">
-            <div class="text-box">...</div>
+        <div class="content">
+          <div class="chat-body">
+            <div class="messages-display"></div>
+            <div class="message ai typing-indicator hidden">
+              <div class="text-box">...</div>
+            </div>
           </div>
-          <div class="system-notice hidden"></div>
+
+          <div class="dialogue-box hidden">
+            Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ipsam,
+            suscipit.
+          </div>
         </div>
 
-        <div class="message-input">
-          <button class="button btn-danger" onclick="restartChat()">
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </button>
-          <textarea placeholder="Type a message..." rows="1"></textarea>
-          <button class="button" onclick="sendMessage()">
-            <i class="bi bi-send"></i>
-          </button>
-          <button class="go-on-btn hidden" onclick="goOn()">
-            <i class="bi bi-caret-right"></i>
-          </button>
+        <div class="control-bar">
+          <div class="actions hidden">
+            <button class="button" onclick="ChatPage.toggleControlBar()">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <button class="button" onclick="restartChat()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button class="button" onclick="ChatPage.talk()">
+              <i class="bi bi-chat-dots"></i>
+            </button>
+          </div>
+
+          <div class="message-input">
+            <button class="button" onclick="ChatPage.toggleControlBar()">
+              <i class="bi bi-three-dots"></i>
+            </button>
+            <textarea placeholder="Type a message..." rows="1"></textarea>
+            <button class="button" onclick="ChatPage.sendMessage()">
+              <i class="bi bi-send"></i>
+            </button>
+            <button class="go-on-btn" onclick="ChatPage.goOn()">
+              <i class="bi bi-caret-right"></i>
+            </button>
+          </div>
         </div>
       </main>
 

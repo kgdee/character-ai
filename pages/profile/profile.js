@@ -54,7 +54,7 @@ const ProfilePage = (() => {
     postsGrid.innerHTML =
       posts
         .map((post) => `<my-post-card post-id="${post.id}"></my-post-card>`)
-        .join("") || `<div class="message">No posts</div>`;
+        .join("") || `<div class="message">No characters</div>`;
   }
 
   async function updateUI() {

@@ -116,6 +116,7 @@ class MyPostCard extends HTMLElement {
     const postId = this.post.id;
     await Firebase.deletePost(postId);
     loading(false);
+    navigate("home");
   }
 
   static get observedAttributes() {

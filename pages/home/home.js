@@ -36,7 +36,7 @@ const HomePage = (() => {
     postsGrid.innerHTML =
       posts
         .map((post) => `<my-post-card post-id="${post.id}"></my-post-card>`)
-        .join("") || `<div class="message center">No posts</div>`;
+        .join("") || `<div class="message">No characters</div>`;
   }
 
   function updateUI() {}
@@ -68,7 +68,7 @@ const HomePage = (() => {
     }
 
     itemList.innerHTML =
-      usersHTML || `<div class="message center">No Users found</div>`;
+      usersHTML || `<div class="message">No Users found</div>`;
   }
 
   return { init, updateUI };
