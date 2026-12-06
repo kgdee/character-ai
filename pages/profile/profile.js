@@ -29,7 +29,7 @@ const ProfilePage = (() => {
 
   function onUserLoaded(user) {
     targetUser = user;
-    isOwner = currentUser.id === user.id;
+    isOwner = currentUser?.id === user.id;
 
     Firebase.loadPosts(targetUser.id, onPostsLoaded);
     window.updateUI();
@@ -37,6 +37,9 @@ const ProfilePage = (() => {
   }
 
   async function updateUserBanner(file) {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     if (!file) return;
 
     await withLoading(async () => {
@@ -58,11 +61,11 @@ const ProfilePage = (() => {
   }
 
   async function updateUI() {
-    if (currentUser && targetUser) {
-      const isUserFollowed = await Firebase.isUserFollowed(
-        currentUser.id,
-        targetUser.id
-      );
+    if (targetUser) {
+      const isUserFollowed =
+        currentUser && targetUser
+          ? await Firebase.isUserFollowed(currentUser.id, targetUser.id)
+          : false;
 
       profileBanner.innerHTML = `
       <img src="${

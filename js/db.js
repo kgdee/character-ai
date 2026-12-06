@@ -294,7 +294,6 @@ const Firebase = (() => {
           const docData = snapshot.data();
           const user = {
             id: snapshot.id,
-            email: currentUser.email,
             ...docData,
           };
 

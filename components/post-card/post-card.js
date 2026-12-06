@@ -50,7 +50,7 @@ class MyPostCard extends HTMLElement {
       
         <div class="info">
           <div class="title">${title}</div>
-          <div class="credit ${currentUser.role || ""} ${
+          <div class="credit ${currentUser?.role || ""} ${
       shouldShowCredit ? "" : "hidden"
     }" onclick="navigate('profile', 'user_id=${
       post.authorId
@@ -91,6 +91,9 @@ class MyPostCard extends HTMLElement {
   }
 
   async reactPost(type) {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     await withLoading(async () => {
       const postId = this.post.id;
       await Firebase.reactPost(postId, type);
@@ -98,6 +101,9 @@ class MyPostCard extends HTMLElement {
   }
 
   async sharePost() {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     const postId = this.post.id;
     const postLink = `${window.location.origin}${window.location.pathname}?post_id=${postId}`;
     await copyText(postLink);
@@ -105,17 +111,17 @@ class MyPostCard extends HTMLElement {
   }
 
   async deletePost() {
-    if (isLoading) return;
     const confirmed = await ConfirmModal.confirmAction(
       `Delete post?`,
       "This action cannot be undone."
     );
     if (!confirmed) return;
-    loading(true);
 
-    const postId = this.post.id;
-    await Firebase.deletePost(postId);
-    loading(false);
+    await withLoading(async () => {
+      const postId = this.post.id;
+      await Firebase.deletePost(postId);
+    });
+
     navigate("home");
   }
 

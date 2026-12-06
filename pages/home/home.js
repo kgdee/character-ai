@@ -57,7 +57,9 @@ const HomePage = (() => {
           <i class="bi bi-x-lg"></i>
         </button>
         <div class="avatar-container" onclick="goToProfilePage('${user.id}')">
-          ${Avatar.createHTML(user)}
+          <my-avatar name="${user.name}" src="${
+        user.avatarUrl || ""
+      }"></my-avatar>
         </div>
         <div class="name">${escapeHTML(user.name)}</div>
         <button class="button action-btn" onclick="followUser('${user.id}')">${

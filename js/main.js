@@ -5,7 +5,6 @@ let currentPage = null;
 let isPageInitialized = false;
 let currentAuthUser = null;
 let currentUser = null;
-let currentUserName = "Traveler";
 let currentPosts = [];
 let currentSettings = load("currentSettings", {
   model: "gemini-3.5-flash-lite",
@@ -50,7 +49,12 @@ async function onAuthStateChanged(user) {
 
   if (currentUser) await Firebase.loadCurrentUser();
 
-  loadingWithOverlay(false);
+  loading(false);
+}
+
+function getUserName(user) {
+  user = user || currentUser;
+  return user?.name || "Traveler";
 }
 
 function navigate(name, params = "") {
@@ -64,7 +68,7 @@ function navigate(name, params = "") {
 
 function protectPage() {
   const currentPath = window.location.pathname;
-  const publicPages = ["home"];
+  const publicPages = ["home", "chat", "profile"];
   const isPublicPage = publicPages.some((item) =>
     window.location.pathname.includes(`pages/${item}/${item}.html`)
   );
@@ -72,52 +76,42 @@ function protectPage() {
   // If the user is logged in, do nothing—let them stay anywhere.
   // If they are NOT logged in and NOT on a public page, redirect to login.
   if (!currentAuthUser && !isPublicPage) {
-    window.location.href = `http://kgdee-auth-hub.netlify.app/pages/login/login.html?redirect=${encodeURIComponent(
-      window.location.href
-    )}`;
+    goToAuthHub();
     return false;
   }
   return true;
 }
 
+function goToAuthHub() {
+  window.location.href = `http://kgdee-auth-hub.netlify.app/pages/login/login.html?redirect=${encodeURIComponent(
+    window.location.href
+  )}`;
+}
+
 function loading(state = true) {
   isLoading = state;
+
+  if (typeof LoadingOverlay !== "undefined") LoadingOverlay.toggle(state);
 }
 
-function loadingWithOverlay(state = true) {
-  isLoading = state;
-  LoadingOverlay.toggle(state);
-}
-
-async function withLoading(
-  action,
-  { shouldShow = false, isDisabled = false } = {}
-) {
-  if (!isDisabled) {
-    if (isLoading) return;
-  }
+async function withLoading(action) {
+  if (isLoading) return;
 
   try {
-    if (!isDisabled) {
-      loading(true);
-      if (shouldShow) LoadingOverlay.toggle(true);
-    }
+    loading(true);
 
     return await action();
   } catch (error) {
     handleError(error);
   } finally {
-    if (!isDisabled) {
-      loading(false);
-      if (shouldShow) LoadingOverlay.toggle(false);
-    }
+    loading(false);
   }
 }
 
 function updateUI() {
   applyTheme();
 
-  const userName = currentUser?.name || "Anonymous User";
+  const userName = getUserName();
   const avatarUrl = currentUser?.avatarUrl;
 
   const avatarEls = document.querySelectorAll(".self-avatar");
@@ -173,10 +167,14 @@ function toggleSetting(id, force) {
   updateUI();
 }
 
-function updateVoiceSelect(el) {
+function setVoices() {
   currentVoices = window.speechSynthesis
     .getVoices()
     .filter((voice) => voice.lang.startsWith("en"));
+}
+
+function updateVoiceSelect(el) {
+  setVoices();
 
   el.innerHTML = `<option value="">None</option>`;
   el.innerHTML += currentVoices
@@ -192,13 +190,22 @@ function updateVoiceSelect(el) {
     .join("");
 }
 
+if (window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    setVoices();
+    updateUI();
+  };
+}
+
 function generateUserName(userId) {
   return `${getRandomItem(USERNAMES)}_${userId.slice(0, 4)}`;
 }
 
 function goToProfilePage(userId) {
-  userId = userId || currentUser.id;
-  navigate("profile", `user_id=${userId}`);
+  userId = userId || currentUser?.id;
+
+  if (userId) navigate("profile", `user_id=${userId}`);
+  else goToAuthHub();
 }
 
 async function getPost(postId) {
@@ -208,20 +215,37 @@ async function getPost(postId) {
   return structuredClone(post);
 }
 
+function validateUser() {
+  if (!currentUser) {
+    Toast.show("Authentication required. Please log in to continue.");
+    return false;
+  }
+
+  return true;
+}
+
 async function logout() {
+  const isUserValid = validateUser();
+  if (!isUserValid) return;
+
   await withLoading(async () => {
     await Firebase.logout();
+    navigate();
   });
 }
 
 async function followUser(userId) {
+  const isUserValid = validateUser();
+  if (!isUserValid) return;
+
   await withLoading(async () => {
     await Firebase.followUser(currentUser.id, userId);
   });
 }
 
 async function deleteAccount() {
-  if (isLoading) return;
+  const isUserValid = validateUser();
+  if (!isUserValid) return;
 
   const confirmed = await ConfirmModal.confirmAction(
     `Delete account?`,
@@ -229,9 +253,9 @@ async function deleteAccount() {
   );
   if (!confirmed) return;
 
-  loading(true);
-  await Firebase.deleteUser(currentUser.id);
-  loading(false);
+  await withLoading(async () => {
+    await Firebase.deleteUser(currentUser.id);
+  });
 }
 
 function formatCharacter(character) {
@@ -244,7 +268,7 @@ function formatCharacter(character) {
     if (typeof str !== "string") return str;
     return str
       .replaceAll("{char}", characterName)
-      .replaceAll("{user}", currentUserName);
+      .replaceAll("{user}", getUserName());
   };
 
   // Iterate over all keys in the object

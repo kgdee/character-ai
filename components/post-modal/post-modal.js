@@ -7,7 +7,8 @@ const PostModal = (() => {
 
   async function open(postId) {
     if (!currentPost) {
-      loadingWithOverlay(true);
+      if (isLoading) return;
+      loading(true);
       Firebase.loadPost(postId, onPostLoaded);
     }
 
@@ -21,7 +22,7 @@ const PostModal = (() => {
     postCard.setAttribute("post-id", currentPost.id);
     commentsSection.setAttribute("post-id", currentPost.id);
 
-    loadingWithOverlay(false);
+    loading(false);
   }
 
   function close() {

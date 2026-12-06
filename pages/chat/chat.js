@@ -57,13 +57,16 @@ const ChatPage = (() => {
       // Add the information and greeting message to the history
       addMessage(
         "user",
-        `(OOC: Your role: "${currentCharacter.intro}. ${currentCharacter.background}". Scenario: "You meet me (a male stranger)")`,
+        `(OOC: Your role: "${currentCharacter.intro}. ${
+          currentCharacter.background
+        }". My data: "Current status: a stranger. Name: ${getUserName()}. gender: ${
+          currentUser?.gender || "male"
+        }.". Scenario: "You meet me")`,
         false
       );
       addMessage("model", currentCharacter.greeting);
     }
 
-    MenuModal.close();
     updateUI();
 
     if (currentMessages.length === 1 && currentMessages[0].role !== "user")
@@ -150,10 +153,19 @@ const ChatPage = (() => {
   function updateUI() {
     renderMessages();
 
-    document.body.style.background = `url("${currentCharacter.images[0]}") top center / cover no-repeat fixed`;
+    updateWallpaper();
 
     document.title = `${currentCharacter.title} - Character AI`;
     Navbar.changeTitle(currentCharacter.title);
+
+    controlBar
+      .querySelector(`[data-item="wallpaper"]`)
+      .classList.toggle("hidden", currentCharacter.images.length < 2);
+  }
+
+  function updateWallpaper() {
+    const wallpaper = getRandomItem(currentCharacter.images);
+    document.body.style.background = `url("${wallpaper}") top center / cover no-repeat fixed`;
   }
 
   function scrollChat(isSmooth = false) {
@@ -170,11 +182,13 @@ const ChatPage = (() => {
     scrollChat(true);
   }
 
-  function toggleDialogueBox(data) {
-    dialogueBox.innerHTML = data || "";
+  function toggleDialogueBox(text) {
+    dialogueBox.innerHTML = text || "";
 
-    dialogueBox.classList.toggle("hidden", !data);
-    chatBody.classList.toggle("hidden", data);
+    dialogueBox.classList.toggle("hidden", !text);
+    chatBody.classList.toggle("hidden", text);
+
+    if (text) listenText(text);
   }
 
   function createMessageHTML(data) {
@@ -284,8 +298,7 @@ const ChatPage = (() => {
 
     const texts = [
       "You tell me about something.",
-      "You make up things and say it.",
-      "You make up a story and say it.",
+      "You tell me a story and say it.",
       "You tell me about something surprising.",
       "You tell me about your recent activites.",
       "You tell me about yourself.",
@@ -293,9 +306,13 @@ const ChatPage = (() => {
       "You greet me.",
     ];
 
-    const message = `*${getRandomItem(
+    const shouldMakeUp = getRandomItem([true, false]);
+
+    const message = `*${
+      shouldMakeUp ? "[You make up things] " : ""
+    }${getRandomItem(
       texts
-    )} Not based on recent conversation. without action*`;
+    )} Not based on recent conversation. without action.*`;
 
     addMessage("user", message, false);
 
@@ -331,7 +348,12 @@ const ChatPage = (() => {
     const message = currentMessages.filter((item) => item.id === messageId)[0];
     if (!message) return;
 
-    const text = removeEmphasized(message.parts[0].text);
+    const text = message.parts[0].text;
+    listenText(text);
+  }
+
+  function listenText(text) {
+    text = removeEmphasized(text);
 
     window.speechSynthesis.cancel();
 
@@ -363,15 +385,6 @@ const ChatPage = (() => {
     toggleDialogueBox();
   }
 
-  async function changeUserName() {
-    const newUserName = prompt("Enter your new user name:", currentUserName);
-
-    if (newUserName && newUserName.trim() !== "") {
-      currentUserName = newUserName;
-      save("currentUserName", currentUserName);
-    }
-  }
-
   const keyActions = {
     KeyF: toggleFullscreen,
   };
@@ -397,6 +410,7 @@ const ChatPage = (() => {
     deleteMessage,
     toggleChatBody,
     toggleControlBar,
+    updateWallpaper,
   };
 })();
 

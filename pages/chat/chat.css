@@ -5,10 +5,12 @@
 
   main {
     padding: 0 !important;
+    overflow: hidden !important;
   }
 
   main > .content {
     flex: 1;
+    overflow-y: auto;
   }
 
   .chat-body {

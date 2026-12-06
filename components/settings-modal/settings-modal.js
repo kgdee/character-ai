@@ -2,6 +2,9 @@ const SettingsModal = (() => {
   const element = document.querySelector(".settings-modal");
 
   function open() {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     element.classList.toggle("hidden", false);
   }
 

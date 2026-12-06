@@ -67,6 +67,9 @@ class MyCommentsSection extends HTMLElement {
   }
 
   async commentPost() {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     await withLoading(async () => {
       const data = { text: this.textInput.value };
       await Firebase.commentPost(this.postId, data);
@@ -75,6 +78,9 @@ class MyCommentsSection extends HTMLElement {
   }
 
   async reactComment(commentId, reactType) {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     await withLoading(async () => {
       await Firebase.reactComment(commentId, reactType);
     });
