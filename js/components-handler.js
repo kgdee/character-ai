@@ -33,7 +33,10 @@ const ComponentsHandler = (() => {
     );
 
     for (const id of ids) {
-      await loadTemplate(id);
+      const el = await loadTemplate(id);
+
+      el.setAttribute("data-component-id", id);
+      el.classList.add("loading-component");
     }
   }
 
@@ -42,6 +45,12 @@ const ComponentsHandler = (() => {
 
     for (const id of ids) {
       await loadHeadEls(id);
+
+      const el = document.querySelector(`[data-component-id="${id}"]`);
+      if (el) {
+        el.removeAttribute("data-component-id");
+        el.classList.remove("loading-component");
+      }
     }
   }
 

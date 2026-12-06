@@ -33,6 +33,7 @@ class MyPostCard extends HTMLElement {
     const post = formatCharacter(this.post);
     const isOwner = post.authorId === currentUser?.id;
     const authorName = post.authorName;
+    const authorRole = post.authorRole;
     const timeString = formatTime(post.timestamp);
     const title = escapeHTML(post.title);
     const intro = escapeHTML(post.intro);
@@ -50,7 +51,7 @@ class MyPostCard extends HTMLElement {
       
         <div class="info">
           <div class="title">${title}</div>
-          <div class="credit ${currentUser?.role || ""} ${
+          <div class="credit ${authorRole || ""} ${
       shouldShowCredit ? "" : "hidden"
     }" onclick="navigate('profile', 'user_id=${
       post.authorId

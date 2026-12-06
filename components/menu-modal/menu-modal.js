@@ -5,11 +5,20 @@ const MenuModal = (() => {
 
   function updateUI() {
     const isHomePage = window.location.pathname.includes(
-      "/pages/home/home.html",
+      "/pages/home/home.html"
     );
+
     element
       .querySelector(`[data-item-id="go-home"]`)
       .classList.toggle("hidden", isHomePage);
+
+    element
+      .querySelector(`[data-item-id="login"]`)
+      .classList.toggle("hidden", currentUser);
+
+    element
+      .querySelector(`[data-item-id="darkTheme"]`)
+      .classList.toggle("hidden", !currentUser);
   }
 
   function open() {
@@ -20,5 +29,5 @@ const MenuModal = (() => {
     element.classList.toggle("hidden", true);
   }
 
-  return { open, close };
+  return { open, close, update: updateUI };
 })();

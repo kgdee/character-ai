@@ -14,6 +14,10 @@ body {
   height: 100dvh;
 }
 
+.loading-component {
+  display: none !important;
+}
+
 main {
   flex: 1;
   display: flex;
@@ -56,6 +60,15 @@ main {
     left: 50%;
     transform: translate(-50%, -50%);
   }
+}
+
+.posts-grid {
+  flex: 1;
+  position: relative;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-rows: minmax(100px, max-content);
 }
 
 @scope (.list-modal) {
@@ -113,4 +126,7 @@ main {
 
 /* Small screens (Phones, up to 480px wide) */
 @media (max-width: 480px) {
+  .posts-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
 }

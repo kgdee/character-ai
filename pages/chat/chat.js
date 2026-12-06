@@ -1,9 +1,10 @@
 const ChatPage = (() => {
+  const mainContentEl = document.querySelector("main > .content");
   const chatBody = document.querySelector(".chat-body");
   const messagesDisplay = document.querySelector(".messages-display");
   const typingIndicator = document.querySelector(".typing-indicator");
-  const messageInput = document.querySelector(".message-input textarea");
   const controlBar = document.querySelector(".control-bar");
+  const messageInput = controlBar.querySelector(".message-input textarea");
   const dialogueBox = document.querySelector(".dialogue-box");
   const audioPlayer = document.getElementById("audioPlayer");
   const goOnBtn = document.querySelector(".go-on-btn");
@@ -182,13 +183,17 @@ const ChatPage = (() => {
     scrollChat(true);
   }
 
-  function toggleDialogueBox(text) {
-    dialogueBox.innerHTML = text || "";
+  function toggleMainContent(dialogueText) {
+    dialogueBox.innerHTML = dialogueText || "";
 
-    dialogueBox.classList.toggle("hidden", !text);
-    chatBody.classList.toggle("hidden", text);
+    dialogueBox.classList.toggle("hidden", !dialogueText);
+    chatBody.classList.toggle("hidden", dialogueText);
 
-    if (text) listenText(text);
+    if (dialogueText) listenText(dialogueText);
+  }
+
+  function toggleDialogueBox() {
+    dialogueBox.classList.toggle("hidden");
   }
 
   function createMessageHTML(data) {
@@ -294,7 +299,7 @@ const ChatPage = (() => {
   }
 
   async function handleTalk() {
-    toggleChatBody(false);
+    chatBody.classList.toggle("invisible", true);
 
     const texts = [
       "You tell me about something.",
@@ -319,7 +324,7 @@ const ChatPage = (() => {
     const botReply = await getBotReply();
 
     currentMessages.pop();
-    toggleDialogueBox(botReply);
+    toggleMainContent(botReply);
   }
 
   async function sendMessage(text) {
@@ -373,16 +378,18 @@ const ChatPage = (() => {
     copyText(message.parts[0].text);
   }
 
-  function toggleChatBody(force) {
-    const shouldHide = force !== undefined ? !force : undefined;
-    chatBody.classList.toggle("invisible", shouldHide);
-  }
-
   function toggleControlBar() {
-    controlBar.children[0].classList.toggle("hidden");
-    controlBar.children[1].classList.toggle("hidden");
+    const actionsEl = controlBar.children[0];
+    const messageInput = controlBar.children[1];
 
-    toggleDialogueBox();
+    actionsEl.classList.toggle("hidden");
+    messageInput.classList.toggle("hidden");
+
+    toggleMainContent();
+
+    mainContentEl.onclick = !actionsEl.classList.contains("hidden")
+      ? talk
+      : null;
   }
 
   const keyActions = {
@@ -403,14 +410,16 @@ const ChatPage = (() => {
     init,
     updateUI,
     sendMessage,
+    goOn,
     talk,
     listenMessage,
     copyMessage,
     redoMessage,
     deleteMessage,
-    toggleChatBody,
     toggleControlBar,
     updateWallpaper,
+    toggleDialogueBox,
+    restartChat,
   };
 })();
 

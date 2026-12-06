@@ -147,6 +147,7 @@
     color: var(--color-text);
     border-radius: 8px;
     border-bottom-left-radius: 2px;
+    cursor: pointer;
   }
 
   .dialogue-box span {

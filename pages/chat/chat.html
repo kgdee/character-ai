@@ -43,14 +43,17 @@
 
       <main class="container force-dark-theme">
         <div class="content">
-          <div class="chat-body">
+          <div class="chat-body" onclick="event.stopPropagation()">
             <div class="messages-display"></div>
             <div class="message ai typing-indicator hidden">
               <div class="text-box">...</div>
             </div>
           </div>
 
-          <div class="dialogue-box hidden">
+          <div
+            class="dialogue-box hidden"
+            onclick="event.stopPropagation(); ChatPage.toggleDialogueBox()"
+          >
             Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ipsam,
             suscipit.
           </div>
@@ -61,10 +64,14 @@
             <button class="button" onclick="ChatPage.toggleControlBar()">
               <i class="bi bi-arrow-left"></i>
             </button>
-            <button class="button" onclick="restartChat()">
+            <button class="button" onclick="ChatPage.restartChat()">
               <i class="bi bi-arrow-counterclockwise"></i>
             </button>
-            <button class="button" data-item="wallpaper" onclick="ChatPage.updateWallpaper()">
+            <button
+              class="button"
+              data-item="wallpaper"
+              onclick="ChatPage.updateWallpaper()"
+            >
               <i class="bi bi-person-square"></i>
             </button>
             <button class="button" onclick="ChatPage.talk()">

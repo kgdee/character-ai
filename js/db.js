@@ -567,6 +567,7 @@ const Firebase = (() => {
       const postData = {
         authorId: currentUser.id,
         authorName: currentUser.name,
+        authorRole: currentUser.role,
         avatarUrl: getUserAvatarUrl(),
         ...data,
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),

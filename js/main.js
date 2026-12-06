@@ -18,11 +18,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   loading(true);
 
-  await Firebase.init(onAuthStateChanged);
-  Supabase.init();
-
   await ComponentsHandler.loadTemplates();
   await ComponentsHandler.loadResources();
+
+  await Firebase.init(onAuthStateChanged);
+  Supabase.init();
 
   updateUI();
 });
@@ -124,6 +124,8 @@ function updateUI() {
   usernameEls?.forEach((el) => (el.textContent = userName));
 
   updateSettingsUI();
+
+  if (typeof MenuModal !== "undefined") MenuModal.updateUI();
 }
 
 function updateSettingsUI() {
