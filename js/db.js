@@ -170,36 +170,9 @@ const Firebase = (() => {
     return true;
   }
 
-  // async function setDocument(collectionPath, data = {}) {
-  //   let docRef = null;
-  //   const colRef = db.collection(collectionPath);
-
-  //   if (data.id) {
-  //     docRef = colRef.doc(data.id);
-  //     delete data.id;
-  //   } else {
-  //     docRef = colRef.doc();
-  //   }
-
-  //   // Find and upload any property whose value is a File
-  //   const uploadPromises = Object.keys(data).map(async (key) => {
-  //     if (data[key] instanceof File) {
-  //       const userId = data.authorId || currentAuthUser.uid;
-  //       const path = `${userId}/posts/${docRef.id}/image.png`;
-  //       data[key] = await Supabase.uploadFile(data[key], path);
-  //     }
-  //   });
-  //   // Wait for all file uploads to complete
-  //   await Promise.all(uploadPromises);
-
-  //   await docRef.set(data);
-
-  //   console.log("Document set successfully.");
-  // }
-
-  async function setDocument(collectionPath, data = {}) {
+  async function setDocument(collectionName, data = {}) {
     let docRef = null;
-    const colRef = db.collection(collectionPath);
+    const colRef = getCollection(collectionName);
 
     if (data.id) {
       docRef = colRef.doc(data.id);
@@ -208,7 +181,20 @@ const Firebase = (() => {
       docRef = colRef.doc();
     }
 
-    // Find properties containing arrays of files and upload them
+    // Find properties containing file and upload them
+    for (const key of Object.keys(data)) {
+      const isFile = data[key] instanceof File;
+
+      if (isFile) {
+        const file = data[key];
+        const fileUrl = await Supabase.uploadFile(
+          file,
+          `${collectionName}/${docRef.id}/image_${i + 1}.png`
+        );
+      }
+    }
+
+    // Find properties containing array of files and upload them
     for (const key of Object.keys(data)) {
       const areFiles =
         Array.isArray(data[key]) &&
@@ -220,7 +206,7 @@ const Firebase = (() => {
           data[key].map(async (file, i) => {
             const fileUrl = await Supabase.uploadFile(
               file,
-              `posts/${docRef.id}/image_${i + 1}.png`
+              `${collectionName}/${docRef.id}/image_${i + 1}.png`
             );
             return fileUrl;
           })
@@ -344,6 +330,25 @@ const Firebase = (() => {
         (error) => handleError(error)
       );
   }
+
+  // async function setUser(data) {
+  //   try {
+  //     const userData = {
+  //       name: data.name,
+  //       email: data.email,
+  //       avatar: data.avatar,
+  //       role: data.role,
+  //       bio: data.bio,
+  //       timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+  //     };
+
+  //     await setDocument("users", userData);
+
+  //     notify("Post set successfully.");
+  //   } catch (error) {
+  //     handleError(error);
+  //   }
+  // }
 
   async function setUser(userId, data) {
     const userRef = getCollection("users").doc(userId);
@@ -573,7 +578,7 @@ const Firebase = (() => {
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
       };
 
-      await setDocument(`${basePath}/posts`, postData);
+      await setDocument("posts", postData);
 
       notify("Post set successfully.");
     } catch (error) {

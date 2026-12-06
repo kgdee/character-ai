@@ -29,5 +29,5 @@ const MenuModal = (() => {
     element.classList.toggle("hidden", true);
   }
 
-  return { open, close, update: updateUI };
+  return { open, close, updateUI };
 })();

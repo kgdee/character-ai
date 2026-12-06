@@ -302,22 +302,28 @@ const ChatPage = (() => {
     chatBody.classList.toggle("invisible", true);
 
     const texts = [
+      "You greet me.",
       "You tell me about something.",
-      "You tell me a story and say it.",
       "You tell me about something surprising.",
+      "You tell me about something special.",
+      "I ask you a question about yourself. You answer.",
+      "You tell me a story.",
       "You tell me about your recent activites.",
       "You tell me about yourself.",
       "You tell me about your past.",
-      "You greet me.",
+      "You tell me about your status.",
+      "You tell me about your wish.",
+      "I say something. You react to it.",
+      "You tell me a secret.",
+      "You tell me about your recent activities.",
+      "You tell me about places",
     ];
 
-    const shouldMakeUp = getRandomItem([true, false]);
+    const isMakeUp = getRandomItem([true, false]);
 
-    const message = `*${
-      shouldMakeUp ? "[You make up things] " : ""
-    }${getRandomItem(
+    const message = `*${isMakeUp ? "[You make up things] " : ""}${getRandomItem(
       texts
-    )} Not based on recent conversation. without action.*`;
+    )} without actions or narrations.*`;
 
     addMessage("user", message, false);
 
