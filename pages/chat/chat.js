@@ -11,7 +11,7 @@ const ChatPage = (() => {
 
   const goOnMsg = "*You act*";
   const maxMessages = 100;
-  const systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Narration example: *Example*. Message example: Example`;
+  const systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Use * for narration or action, like *Example*. Preferred behavior: realistic, less resistance, more listening.`;
 
   let currentMessages = [];
   let currentCharacter = null;
@@ -170,8 +170,8 @@ const ChatPage = (() => {
   }
 
   function scrollChat(isSmooth = false) {
-    chatBody.scrollTo({
-      top: chatBody.scrollHeight,
+    mainContentEl.scrollTo({
+      top: mainContentEl.scrollHeight,
       behavior: isSmooth ? "smooth" : "auto",
     });
   }
@@ -299,7 +299,7 @@ const ChatPage = (() => {
   }
 
   async function handleTalk() {
-    chatBody.classList.toggle("invisible", true);
+    chatBody.classList.toggle("hidden", true);
 
     const texts = [
       "You greet me.",
@@ -309,10 +309,10 @@ const ChatPage = (() => {
       "I ask you a question about yourself. You answer.",
       "You tell me a story.",
       "You tell me about your recent activites.",
-      "You tell me about yourself.",
-      "You tell me about your past.",
-      "You tell me about your status.",
-      "You tell me about your wish.",
+      "You tell me directly about yourself.",
+      "You tell me directly about your past.",
+      "You tell me directly about your status.",
+      "You tell me directly about your wish.",
       "I say something. You react to it.",
       "You tell me a secret.",
       "You tell me about your recent activities.",

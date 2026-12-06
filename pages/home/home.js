@@ -4,7 +4,7 @@ const HomePage = (() => {
   async function init() {
     await Firebase.loadUsers(renderUsers);
     await Firebase.loadPosts(null, onPostsLoaded);
-
+    
     await checkUrl();
 
     updateUI();
@@ -58,7 +58,7 @@ const HomePage = (() => {
         </button>
         <div class="avatar-container" onclick="goToProfilePage('${user.id}')">
           <my-avatar name="${user.name}" src="${
-        user.avatarUrl || ""
+        user.avatar || ""
       }"></my-avatar>
         </div>
         <div class="name">${escapeHTML(user.name)}</div>

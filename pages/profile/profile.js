@@ -43,7 +43,8 @@ const ProfilePage = (() => {
     if (!file) return;
 
     await withLoading(async () => {
-      await Firebase.setUser(currentUser.id, { bannerFile: file });
+      const data = { ...currentUser, banner: file };
+      await Firebase.setUser(data);
     });
   }
 
@@ -80,7 +81,7 @@ const ProfilePage = (() => {
       profileCard.innerHTML = `
       <div class="details">
         <my-avatar name="${targetUser.name}" src="${
-        targetUser.avatarUrl || ""
+        targetUser.avatar || ""
       }" size="80"></my-avatar>
 
         <div class="info">

@@ -37,7 +37,7 @@ class MyCommentsSection extends HTMLElement {
           (comment) => `
             <div class="item" data-id="${comment.id}">
               <my-avatar name="${comment.authorName}" src="${
-            comment.avatarUrl || ""
+            comment.avatar || ""
           }"></my-avatar>
 
               <div class="content">

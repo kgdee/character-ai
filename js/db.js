@@ -189,8 +189,10 @@ const Firebase = (() => {
         const file = data[key];
         const fileUrl = await Supabase.uploadFile(
           file,
-          `${collectionName}/${docRef.id}/image_${i + 1}.png`
+          `${collectionName}/${docRef.id}/image.png`
         );
+
+        data[key] = fileUrl;
       }
     }
 
@@ -217,10 +219,6 @@ const Firebase = (() => {
     await docRef.set(data);
 
     console.log("Document set successfully.");
-  }
-
-  function getUserAvatarUrl() {
-    return currentUser.avatarUrl || currentUser.photoURL || null;
   }
 
   async function syncCurrentUser() {
@@ -331,54 +329,22 @@ const Firebase = (() => {
       );
   }
 
-  // async function setUser(data) {
-  //   try {
-  //     const userData = {
-  //       name: data.name,
-  //       email: data.email,
-  //       avatar: data.avatar,
-  //       role: data.role,
-  //       bio: data.bio,
-  //       timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-  //     };
-
-  //     await setDocument("users", userData);
-
-  //     notify("Post set successfully.");
-  //   } catch (error) {
-  //     handleError(error);
-  //   }
-  // }
-
-  async function setUser(userId, data) {
-    const userRef = getCollection("users").doc(userId);
-
-    let { avatarFile, bannerFile, ...userData } = data;
-
-    if (avatarFile) {
-      userData.avatarUrl = await Supabase.uploadFile(
-        avatarFile,
-        "profile/avatar.png"
-      );
-    }
-    if (bannerFile) {
-      userData.bannerUrl = await Supabase.uploadFile(
-        bannerFile,
-        "profile/banner.png"
-      );
-    }
-
+  async function setUser(data) {
     try {
-      // 3. Save user data and avatar URL to Firebase Firestore
-      await userRef.set(
-        {
-          ...userData,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
+      const userData = {
+        id: data.id,
+        name: data.name,
+        email: data.email || null,
+        avatar: data.avatar || null,
+        role: data.role || null,
+        bio: data.bio || null,
+        banner: data.banner || null,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      };
 
-      notify("User updated successfully.");
+      await setDocument("users", userData);
+
+      notify("User set successfully.");
     } catch (error) {
       handleError(error);
     }
@@ -538,7 +504,7 @@ const Firebase = (() => {
         .set({
           authorId: currentUser.id,
           authorName: currentUser.name,
-          avatarUrl: getUserAvatarUrl(),
+          avatar: currentUser.avatar || null,
           content: postData.content || "",
           ...(imageUrl ? { imageUrl } : {}),
           timestamp: firebase.firestore.FieldValue.serverTimestamp(),
@@ -573,7 +539,7 @@ const Firebase = (() => {
         authorId: currentUser.id,
         authorName: currentUser.name,
         authorRole: currentUser.role,
-        avatarUrl: getUserAvatarUrl(),
+        avatar: currentUser.avatar || null,
         ...data,
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
       };
@@ -683,7 +649,7 @@ const Firebase = (() => {
         parentId: null,
         authorId: currentUser.id,
         authorName: currentUser.name,
-        avatarUrl: getUserAvatarUrl(),
+        avatar: currentUser.avatar || null,
         text: data.text,
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
       });

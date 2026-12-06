@@ -22,19 +22,17 @@ class MyAvatar extends HTMLElement {
   }
 
   update() {
-    const name = this.getAttribute("name") || "";
-    const src = this.getAttribute("src");
     const size = this.getAttribute("size") || 40;
 
-    this.fallback.textContent = name
+    this.fallback.textContent = this.name
       .trim()
       .split(/\s+/)
       .map((word) => word[0])
       .slice(0, 2)
       .join("");
 
-    if (src) {
-      this.image.src = src;
+    if (this.src) {
+      this.image.src = this.src;
 
       this.image.onload = () => {
         this.element.classList.add("has-image");
@@ -46,6 +44,22 @@ class MyAvatar extends HTMLElement {
 
     this.element.style.width = `${size}px`;
     this.element.style.fontSize = `${size * 0.38}px`;
+  }
+
+  get name() {
+    return this.getAttribute("name") || "";
+  }
+
+  set name(value) {
+    this.setAttribute("name", value);
+  }
+
+  get src() {
+    return this.getAttribute("src");
+  }
+
+  set src(value) {
+    this.setAttribute("src", value);
   }
 
   static get observedAttributes() {

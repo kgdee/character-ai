@@ -112,12 +112,12 @@ function updateUI() {
   applyTheme();
 
   const userName = getUserName();
-  const avatarUrl = currentUser?.avatarUrl;
+  const avatarUrl = currentUser?.avatar || "";
 
   const avatarEls = document.querySelectorAll(".self-avatar");
   avatarEls?.forEach((el) => {
-    el.setAttribute("name", userName);
-    if (avatarUrl) el.setAttribute("src", avatarUrl);
+    el.name = userName;
+    el.src = avatarUrl;
   });
 
   const usernameEls = document.querySelectorAll(".self-username");

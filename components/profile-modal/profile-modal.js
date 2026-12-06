@@ -8,21 +8,25 @@ const ProfileModal = (() => {
   async function updateUser() {
     await withLoading(async () => {
       const data = {
+        ...currentUser,
         name: nameInput.value,
-        avatarFile: avatarInput.files[0],
+        avatar: avatarInput.files[0],
         bio: bioInput.value,
       };
 
-      await Firebase.setUser(currentUser.id, data);
+      await Firebase.setUser(data);
 
       close();
     });
   }
 
   async function open() {
+    const isUserValid = validateUser();
+    if (!isUserValid) return;
+
     await withLoading(async () => {
       avatarPreview.src =
-        currentUser?.avatarUrl || "/assets/images/default-avatar.jpg";
+        currentUser?.avatar || "/assets/images/default-avatar.jpg";
       nameInput.value = currentUser.name || "";
       bioInput.value = currentUser?.bio || "";
 
