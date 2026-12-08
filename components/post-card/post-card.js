@@ -102,9 +102,6 @@ class MyPostCard extends HTMLElement {
   }
 
   async sharePost() {
-    const isUserValid = validateUser();
-    if (!isUserValid) return;
-
     const postId = this.post.id;
     const postLink = `${window.location.origin}${window.location.pathname}?post_id=${postId}`;
     await copyText(postLink);

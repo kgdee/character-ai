@@ -111,9 +111,9 @@
         flex: 1;
         padding: 10px;
         border-radius: 8px;
-        border: 1px solid var(--color-border);
-        background-color: var(--color-surface);
-        color: var(--color-text);
+        color: white;
+        background-color: rgba(0, 0, 0, 0.7);
+        border: 1px solid #777;
         resize: none;
         min-height: 44px;
         max-height: 44px;

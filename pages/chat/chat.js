@@ -1,6 +1,7 @@
 const ChatPage = (() => {
   const mainContentEl = document.querySelector("main > .content");
   const chatBody = document.querySelector(".chat-body");
+  const dialogueBody = document.querySelector(".dialogue-body");
   const messagesDisplay = document.querySelector(".messages-display");
   const typingIndicator = document.querySelector(".typing-indicator");
   const controlBar = document.querySelector(".control-bar");
@@ -8,16 +9,18 @@ const ChatPage = (() => {
   const dialogueBox = document.querySelector(".dialogue-box");
   const audioPlayer = document.getElementById("audioPlayer");
   const goOnBtn = document.querySelector(".go-on-btn");
+  const msgOverlay = document.querySelector(".msg-overlay");
 
-  const goOnMsg = "*You act*";
+  const goOnMsg = "*You act or say something*";
   const maxMessages = 100;
-  const systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Use * for narration or action, like *Example*. Preferred behavior: realistic, less resistance, more listening.`;
 
+  let systemPrompt = null;
   let currentMessages = [];
   let currentCharacter = null;
 
   async function init() {
-    await checkUrl();
+    const isPassed = await checkUrl();
+    if (!isPassed) return;
     initChat();
 
     Navbar.changeLogoAction(() =>
@@ -31,54 +34,59 @@ const ChatPage = (() => {
 
   async function checkUrl() {
     const postId = urlParams.get("post_id");
-
-    if (postId) {
-      const post = await getPost(postId);
-      if (!post) {
-        navigate();
-        return;
-      }
-
-      if (
-        !post.images ||
-        (Array.isArray(post.images) && post.images.length <= 0)
-      ) {
-        post.images = ["/assets/images/default-avatar.jpg"];
-      }
-
-      currentCharacter = formatCharacter(post);
+    if (!postId) {
+      navigate();
+      return false;
     }
+
+    const post = await getPost(postId);
+    if (!post) {
+      msgOverlay.classList.toggle("hidden", false);
+      return false;
+    }
+
+    const source = urlParams.get("source");
+    if (currentUser && source === "share")
+      await Firebase.countPostShare(post.id);
+
+    if (
+      !post.images ||
+      (Array.isArray(post.images) && post.images.length <= 0)
+    ) {
+      post.images = ["/assets/images/default-avatar.jpg"];
+    }
+
+    currentCharacter = formatCharacter(post);
+    return true;
   }
 
   function initChat() {
-    currentMessages = load(`currentMessages_${currentCharacter?.name}`, []);
+    systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Use * for narration or action, like *Example*. Do not text OOC unless necessary. Preferred behavior: less resistance, more listening and more scared to threats but still realistic. Your character's background: "${currentCharacter.background}"`;
+
+    currentMessages = load(`currentMessages_${currentCharacter.id}`, []);
     messagesDisplay.innerHTML = "";
 
-    if (currentCharacter && currentMessages.length <= 0) {
+    if (currentMessages.length <= 0) {
       // Add the information and greeting message to the history
-      addMessage(
-        "user",
-        `(OOC: Your role: "${currentCharacter.intro}. ${
-          currentCharacter.background
-        }". My data: "Current status: a stranger. Name: ${getUserName()}. gender: ${
-          currentUser?.gender || "male"
-        }.". Scenario: "You meet me")`,
-        false
-      );
+      const infoMessage = `(OOC: Your role: "${
+        currentCharacter.intro
+      }.". My data: "Current status: a stranger. Name: ${getUserName()}. gender: ${
+        currentUser?.gender || "male"
+      }.". Scenario: "You meet me")`;
+
+      addMessage("user", infoMessage, true);
       addMessage("model", currentCharacter.greeting);
     }
 
     updateUI();
-
-    if (currentMessages.length === 1 && currentMessages[0].role !== "user")
-      listenMessage(currentMessages[0].id);
   }
 
-  function addMessage(role, text, shouldDisplay = true) {
+  function addMessage(role, text, isHidden = false) {
     const msgData = {
       id: generateId(),
       role: role,
       parts: [{ text: text }],
+      isHidden: isHidden,
     };
 
     currentMessages.push(msgData);
@@ -87,11 +95,11 @@ const ChatPage = (() => {
       else currentMessages.shift();
     }
 
-    if (shouldDisplay) displayMessage(msgData);
+    if (!isHidden) insertMessageEl(msgData);
   }
 
   function saveMessages() {
-    save(`currentMessages_${currentCharacter?.name}`, currentMessages);
+    save(`currentMessages_${currentCharacter.id}`, currentMessages);
   }
 
   async function deleteMessage(messageId, showConfirm = false) {
@@ -123,7 +131,7 @@ const ChatPage = (() => {
     if (!confirmed) return;
 
     const isDeleted = await deleteMessage(messageId);
-    if (isDeleted) handleMessage();
+    if (isDeleted) sendMessage();
   }
 
   async function restartChat() {
@@ -144,14 +152,14 @@ const ChatPage = (() => {
     ).slice(-50);
 
     messagesDisplay.innerHTML = messages
-      .map((item) =>
-        item.parts[0].text === goOnMsg ? "" : createMessageHTML(item)
-      )
+      .map((item) => createMessageHTML(item))
       .join("");
     scrollChat();
   }
 
   function updateUI() {
+    if (!currentCharacter) return;
+
     renderMessages();
 
     updateWallpaper();
@@ -176,24 +184,32 @@ const ChatPage = (() => {
     });
   }
 
-  function displayMessage(data) {
+  function insertMessageEl(data) {
     messagesDisplay.insertAdjacentHTML("beforeend", createMessageHTML(data));
 
     if (data.role !== "user") listenMessage(data.id);
     scrollChat(true);
   }
 
-  function toggleMainContent(dialogueText) {
-    dialogueBox.innerHTML = dialogueText || "";
-
-    dialogueBox.classList.toggle("hidden", !dialogueText);
-    chatBody.classList.toggle("hidden", dialogueText);
-
-    if (dialogueText) listenText(dialogueText);
+  function toggleMainContent() {
+    toggleChatBody();
+    dialogueBody.classList.toggle("hidden");
   }
 
-  function toggleDialogueBox() {
-    dialogueBox.classList.toggle("hidden");
+  function toggleChatBody() {
+    chatBody.classList.toggle("hidden");
+    if (!chatBody.classList.contains("hidden")) {
+      scrollChat();
+    }
+  }
+
+  function toggleDialogueBox(text) {
+    dialogueBox.classList.toggle("hidden", !text);
+
+    if (text) {
+      dialogueBox.innerHTML = formatDialogueText(text);
+      listenText(text);
+    }
   }
 
   function createMessageHTML(data) {
@@ -202,7 +218,9 @@ const ChatPage = (() => {
     const isUser = role === "user";
 
     const messageHtml = `
-  <div class="message ${role}" data-id="${data.id}">
+  <div class="message ${role} ${data.isHidden ? "hidden" : ""}" data-id="${
+      data.id
+    }">
     <div class="text-box">
       ${text}
     </div>
@@ -230,12 +248,21 @@ const ChatPage = (() => {
   }
 
   function formatMessageText(text) {
+    // Wraps *text* in <span> tags, adding double breaks if 100+ chars
     return text.replace(/\*(.*?)\*/g, (match, p1) => {
       if (p1.length >= 100) {
         return `<span>${p1}</span><br><br>`;
       }
       return `<span>${p1}</span>`;
     });
+  }
+
+  function formatDialogueText(text) {
+    // Removes *text*
+    return text
+      .replace(/\*[^*]*\*/g, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim();
   }
 
   function toggleTypingIndicator(force) {
@@ -247,14 +274,14 @@ const ChatPage = (() => {
   async function getBotReply() {
     try {
       const payload = {
-        contents: currentMessages.map(({ id, ...rest }) => rest),
-      };
-
-      if (systemPrompt && systemPrompt.trim()) {
-        payload.systemInstruction = {
+        contents: currentMessages.map((message) => ({
+          role: message.role,
+          parts: message.parts,
+        })),
+        systemInstruction: {
           parts: [{ text: systemPrompt }],
-        };
-      }
+        },
+      };
 
       const response = await fetch(getGeminiApiUrl(), {
         method: "POST",
@@ -281,78 +308,79 @@ const ChatPage = (() => {
 
       return botReply;
     } catch (error) {
-      handleError(error);
+      Toast.show(error);
+      return null;
     }
-  }
-
-  async function handleMessage(userPrompt) {
-    toggleTypingIndicator(true);
-
-    if (userPrompt) addMessage("user", userPrompt, userPrompt !== goOnMsg);
-
-    const botReply = await getBotReply();
-
-    addMessage("model", botReply);
-    saveMessages();
-
-    toggleTypingIndicator(false);
-  }
-
-  async function handleTalk() {
-    chatBody.classList.toggle("hidden", true);
-
-    const texts = [
-      "You greet me.",
-      "You tell me about something.",
-      "You tell me about something surprising.",
-      "You tell me about something special.",
-      "I ask you a question about yourself. You answer.",
-      "You tell me a story.",
-      "You tell me about your recent activites.",
-      "You tell me directly about yourself.",
-      "You tell me directly about your past.",
-      "You tell me directly about your status.",
-      "You tell me directly about your wish.",
-      "I say something. You react to it.",
-      "You tell me a secret.",
-      "You tell me about your recent activities.",
-      "You tell me about places",
-    ];
-
-    const isMakeUp = getRandomItem([true, false]);
-
-    const message = `*${isMakeUp ? "[You make up things] " : ""}${getRandomItem(
-      texts
-    )} without actions or narrations.*`;
-
-    addMessage("user", message, false);
-
-    const botReply = await getBotReply();
-
-    currentMessages.pop();
-    toggleMainContent(botReply);
   }
 
   async function sendMessage(text) {
     await withLoading(async () => {
-      text = text || messageInput.value.trim();
+      if (!text) {
+        text = messageInput.value.trim();
+        messageInput.value = "";
 
-      if (!text) return;
+        if (!text) return;
+      }
 
-      messageInput.value = "";
+      toggleTypingIndicator(true);
 
-      await handleMessage(text);
+      addMessage("user", text, text === goOnMsg);
+
+      const botReply = await getBotReply();
+      if (!botReply) {
+        currentMessages.pop();
+        return;
+      }
+
+      addMessage("model", botReply);
+      saveMessages();
+
+      toggleTypingIndicator(false);
+    });
+  }
+
+  async function talk() {
+    await withLoading(async () => {
+      chatBody.classList.toggle("hidden", true);
+
+      const commands = [
+        "You greet me.",
+        "You tell me about something.",
+        "I ask you a question about yourself. You answer.",
+        "You tell me a story.",
+        "You tell me about your recent activites.",
+        "You tell me directly about yourself.",
+        "You tell me directly about your past.",
+        "You tell me directly about your status.",
+        "You tell me directly about your wish.",
+        "I say something. You react to it.",
+        "You tell me a secret.",
+        "You tell me about places.",
+      ];
+
+      const command = getRandomItem(commands) + " without actions.";
+
+      const makeUp = getRandomItem(["You make up things.", ""]);
+      const relate = getRandomItem(["Not based on recent conversation.", ""]);
+
+      const message = [makeUp, relate, command].join(" ");
+
+      addMessage("user", message, true);
+
+      const botReply = await getBotReply();
+      if (!botReply) {
+        currentMessages.pop();
+        return;
+      }
+
+      currentMessages.pop();
+      toggleDialogueBox(botReply);
+      dialogueBody.classList.toggle("hidden", false);
     });
   }
 
   function goOn() {
     sendMessage(goOnMsg);
-  }
-
-  async function talk() {
-    await withLoading(async () => {
-      await handleTalk();
-    });
   }
 
   function listenMessage(messageId) {
@@ -382,6 +410,7 @@ const ChatPage = (() => {
     if (!message) return;
 
     copyText(message.parts[0].text);
+    notify("Text copied successfully!");
   }
 
   function toggleControlBar() {
@@ -410,6 +439,10 @@ const ChatPage = (() => {
       event.preventDefault();
       action();
     }
+  });
+
+  debugActions.push(() => {
+    console.log("currentMessages", currentMessages);
   });
 
   return {

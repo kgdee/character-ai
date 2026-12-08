@@ -283,14 +283,21 @@ function formatCharacter(character) {
   return formattedChar;
 }
 
+const debugActions = [
+  () => {
+    if (typeof currentAuthUser !== "undefined")
+      console.log("currentAuthUser", currentAuthUser);
+    if (typeof currentUser !== "undefined")
+      console.log("currentUser", currentUser);
+    if (typeof targetUser !== "undefined")
+      console.log("targetUser", targetUser);
+    if (typeof currentPosts !== "undefined")
+      console.log("currentPosts", currentPosts);
+  },
+];
+
 function debug() {
-  if (typeof currentAuthUser !== "undefined")
-    console.log("currentAuthUser", currentAuthUser);
-  if (typeof currentUser !== "undefined")
-    console.log("currentUser", currentUser);
-  if (typeof targetUser !== "undefined") console.log("targetUser", targetUser);
-  if (typeof currentPosts !== "undefined")
-    console.log("currentPosts", currentPosts);
+  debugActions.forEach((action) => action());
 }
 
 const keyActions = {

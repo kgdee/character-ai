@@ -70,11 +70,11 @@ const ProfilePage = (() => {
 
       profileBanner.innerHTML = `
       <img src="${
-        getFreshUrl(targetUser.bannerUrl) || "/assets/images/post-image.png"
+        getFreshUrl(targetUser.banner) || "/assets/images/post-image.png"
       }" />
       <label class="banner-input circle-btn${isOwner ? "" : " hidden"}">
         <i class="bi bi-pencil"></i>
-        <input type="file" accept="image/*" onchange="updateUserBanner(this.files[0])" hidden />
+        <input type="file" accept="image/*" onchange="ProfilePage.updateUserBanner(this.files[0])" hidden />
       </label>
     `;
 
@@ -114,7 +114,7 @@ const ProfilePage = (() => {
     }
   }
 
-  return { init, updateUI };
+  return { init, updateUI, updateUserBanner };
 })();
 
 currentPage = ProfilePage;

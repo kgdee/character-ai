@@ -1,7 +1,14 @@
 const Supabase = (() => {
   let supabase;
   const bucketName = "files";
-  const basePath = `projects/${PROJECT_NAME}`;
+
+  function getBasePath() {
+    return `projects/${PROJECT_NAME}/${currentUser.id}`;
+  }
+
+  function getStorageUrl() {
+    return `https://gcnmdgajamlfpzvqhpmp.supabase.co/storage/v1/object/public/files/projects/${PROJECT_NAME}/${currentUser.id}`;
+  }
 
   function init() {
     supabase = window.supabase.createClient(
@@ -26,7 +33,7 @@ const Supabase = (() => {
     try {
       if (!currentAuthUser) throw new Error("Authentication required.");
 
-      path = `${basePath}/${currentAuthUser.uid}/${path}`;
+      path = `${getBasePath()}/${path}`;
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from(bucketName)
@@ -50,7 +57,7 @@ const Supabase = (() => {
     try {
       if (!currentAuthUser) throw new Error("Authentication required.");
 
-      path = `${basePath}/${currentAuthUser.uid}/${path}`;
+      path = `${getBasePath()}/${path}`;
 
       const { data: removeData, error: removeError } = await supabase.storage
         .from(bucketName)
@@ -67,7 +74,7 @@ const Supabase = (() => {
   async function deleteStorageItem(path = "") {
     if (!currentAuthUser) throw new Error("Authentication required.");
 
-    path = `${basePath}/${currentAuthUser.uid}/${path}`;
+    path = `${getBasePath()}/${path}`;
 
     const apiUrl = `https://kgdee-supabase-functions.netlify.app/.netlify/functions/delete-storage-item?bucket_name=files&path=${encodeURIComponent(
       path
@@ -86,7 +93,7 @@ const Supabase = (() => {
     return result;
   }
 
-  return { init, uploadFile, removeFile, deleteStorageItem };
+  return { getStorageUrl, init, uploadFile, removeFile, deleteStorageItem };
 })();
 
 const Firebase = (() => {
@@ -181,22 +188,22 @@ const Firebase = (() => {
       docRef = colRef.doc();
     }
 
-    // Find properties containing file and upload them
+    const fileUploads = [];
+
+    // Replace any property value containing file with pre-made url and setup the actual file uploads
     for (const key of Object.keys(data)) {
       const isFile = data[key] instanceof File;
-
       if (isFile) {
         const file = data[key];
-        const fileUrl = await Supabase.uploadFile(
-          file,
-          `${collectionName}/${docRef.id}/image.png`
-        );
+        const path = `${collectionName}/${docRef.id}/${key}.png`;
+        const url = `${Supabase.getStorageUrl()}/${path}`;
+        data[key] = url;
 
-        data[key] = fileUrl;
+        fileUploads.push({ file: file, path: path });
       }
     }
 
-    // Find properties containing array of files and upload them
+    // Replace any property value containing files with pre-made url and setup the actual file uploads
     for (const key of Object.keys(data)) {
       const areFiles =
         Array.isArray(data[key]) &&
@@ -204,17 +211,59 @@ const Firebase = (() => {
         data[key].every((file) => file instanceof File);
 
       if (areFiles) {
-        data[key] = await Promise.all(
-          data[key].map(async (file, i) => {
-            const fileUrl = await Supabase.uploadFile(
-              file,
-              `${collectionName}/${docRef.id}/image_${i + 1}.png`
-            );
-            return fileUrl;
-          })
-        );
+        const files = data[key];
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const path = `${collectionName}/${docRef.id}/${key}_${i}.png`;
+          const url = `${Supabase.getStorageUrl()}/${path}`;
+          files[i] = url;
+
+          fileUploads.push({ file: file, path: path });
+        }
       }
     }
+
+    // Upload files
+    for (const fileUpload of fileUploads) {
+      const { file, path } = fileUpload;
+      await Supabase.uploadFile(file, path);
+    }
+
+    // // Find properties containing file and upload them
+    // for (const key of Object.keys(data)) {
+    //   const isFile = data[key] instanceof File;
+
+    //   if (isFile) {
+    //     const file = data[key];
+    //     const fileUrl = await Supabase.uploadFile(
+    //       file,
+    //       `${collectionName}/${docRef.id}/image.png`
+    //     );
+
+    //     data[key] = fileUrl;
+    //   }
+    // }
+
+    // // Find properties containing array of files and upload them
+    // for (const key of Object.keys(data)) {
+    //   const areFiles =
+    //     Array.isArray(data[key]) &&
+    //     data[key].length > 0 &&
+    //     data[key].every((file) => file instanceof File);
+
+    //   if (areFiles) {
+    //     data[key] = await Promise.all(
+    //       data[key].map(async (file, i) => {
+    //         const fileUrl = await Supabase.uploadFile(
+    //           file,
+    //           `${collectionName}/${docRef.id}/image_${i + 1}.png`
+    //         );
+    //         return fileUrl;
+    //       })
+    //     );
+    //   }
+    // }
 
     await docRef.set(data);
 

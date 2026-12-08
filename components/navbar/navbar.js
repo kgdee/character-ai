@@ -8,7 +8,7 @@ const Navbar = (() => {
 
   function changeTitle(title) {
     const titleEl = element.querySelector(".logo span");
-    titleEl.textContent = title || "Ch. Chat";
+    titleEl.textContent = title || "Char. AI";
   }
 
   return { changeLogoAction, changeTitle };
