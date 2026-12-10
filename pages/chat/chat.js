@@ -61,7 +61,7 @@ const ChatPage = (() => {
   }
 
   function initChat() {
-    systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Use * for narration or action, like *Example*. Do not text OOC unless necessary. Preferred behavior: less resistance, more listening and more scared to threats but still realistic. Your character's background: "${currentCharacter.background}"`;
+    systemPrompt = `This is a roleplay chat. Constraints: Keep answers brief (under 3 sentences). Use * for narration or action, like *Example*. Do not text OOC unless necessary. Your character's background: "${currentCharacter.background}". Additional behavior: less resistance, more listening and more scared to threats but still realistic.`;
 
     currentMessages = load(`currentMessages_${currentCharacter.id}`, []);
     messagesDisplay.innerHTML = "";

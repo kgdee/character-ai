@@ -7,7 +7,7 @@ const Supabase = (() => {
   }
 
   function getStorageUrl() {
-    return `https://gcnmdgajamlfpzvqhpmp.supabase.co/storage/v1/object/public/files/projects/${PROJECT_NAME}/${currentUser.id}`;
+    return `${CONFIG.SUPABASE_URL}/storage/v1/object/public/files/projects/${PROJECT_NAME}/${currentUser.id}`;
   }
 
   function init() {
