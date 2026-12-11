@@ -22,6 +22,18 @@
         align-items: center;
         justify-content: center;
       }
+
+      .actions {
+        display: flex;
+        gap: 5px;
+      }
+
+      pre {
+        width: 100%;
+        max-height: 400px;
+        overflow: auto;
+        border: 2px solid blue;
+      }
     </style>
   </head>
   <body class="dark-theme">
@@ -29,19 +41,52 @@
       <main>
         <div class="title">Debug</div>
 
-        <label class="button">
-          Import messages
-          <input type="file" onchange="importMessages(this.files[0])" hidden />
-        </label>
-        <button class="button" onclick="exportMessages()">
-          Export messages
-        </button>
-        <button class="button" onclick="exitPage()">Exit</button>
+        <div class="actions">
+          <label class="button">
+            Import messages
+            <input type="file" onchange="importMessages(this.files[0])" hidden />
+          </label>
+          <button class="button" onclick="exportMessages()">
+            Export messages
+          </button>
+          <button class="button" onclick="exitPage()">Exit</button>
+        </div>
+
+        <pre class="ls-display">
+          <code></code>
+        </pre>
+        
       </main>
     </div>
     <script>
+      const lsDisplay = document.querySelector(".ls-display code");
+
+      document.addEventListener("DOMContentLoaded", () => {
+        lsDisplay.textContent = getLsItems();
+      });
+
       function exitPage() {
         window.location.href = "/";
+      }
+
+      function getLsItems() {
+        const data = {};
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          const rawValue = localStorage.getItem(key);
+
+          try {
+            // Parse stringified JSON objects/arrays/booleans/numbers back into real types
+            data[key] = JSON.parse(rawValue);
+          } catch {
+            // If it's just a plain string (not JSON), keep the original value
+            data[key] = rawValue;
+          }
+        }
+
+        // Use (data, null, 2) if you also want pretty-printed line breaks and indentation
+        return JSON.stringify(data, null, 2);
       }
 
       async function importMessages(file) {
