@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character AI</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      href="/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <script src="/config.js" defer></script>
+    <script src="/js/constants.js" defer></script>
+    <script src="/js/utils.js" defer></script>
+
+    <style>
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body class="dark-theme">
+    <div class="app container debug-page">
+      <main>
+        <div class="title">Debug</div>
+
+        <label class="button">
+          Import messages
+          <input type="file" onchange="importMessages(this.files[0])" hidden />
+        </label>
+        <button class="button" onclick="exportMessages()">
+          Export messages
+        </button>
+        <button class="button" onclick="exitPage()">Exit</button>
+      </main>
+    </div>
+    <script>
+      function exitPage() {
+        window.location.href = "/";
+      }
+
+      async function importMessages(file) {
+        if (!file) return;
+        const data = await importData(file);
+        const messages = data.messages;
+
+        save(`currentMessages_ZNjqDad7CbHlWHvJVV4L`, messages);
+
+        alert("Messages imported successfully.");
+      }
+
+      function exportMessages() {
+        const messages = load(`currentMessages_undefined`, []);
+
+        exportData({ messages: messages });
+      }
+    </script>
+  </body>
+</html>

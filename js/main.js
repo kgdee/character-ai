@@ -1,5 +1,4 @@
 const urlParams = new URLSearchParams(window.location.search);
-let components = {};
 let isLoading = false;
 let currentPage = null;
 let isPageInitialized = false;
@@ -9,6 +8,9 @@ let currentPosts = [];
 let currentSettings = load("currentSettings", {
   model: "gemini-3.5-flash-lite",
   voiceIndex: 0,
+  privateAccount: false,
+  notifications: true,
+  dataSaver: false,
   darkTheme: true,
 });
 let currentVoices = [];
@@ -50,6 +52,11 @@ async function onAuthStateChanged(user) {
   if (currentUser) await Firebase.loadCurrentUser();
 
   loading(false);
+}
+
+function notify(message) {
+  console.log(message);
+  Toast?.show(message);
 }
 
 function getUserName(user) {

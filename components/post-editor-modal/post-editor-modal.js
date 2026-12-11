@@ -44,7 +44,7 @@ const PostEditorModal = (() => {
       return;
     }
 
-    const areFieldsValid = validateRequiredFields(form, [
+    const areFieldsValid = validateInputFields(form, [
       "images",
       "title",
       "gender",

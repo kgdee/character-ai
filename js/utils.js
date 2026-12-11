@@ -18,11 +18,6 @@ function handleError(error) {
     window.location.href = "/";
 }
 
-function notify(message) {
-  console.log(message);
-  Toast?.show(message);
-}
-
 function generateId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -283,7 +278,7 @@ function removeEmphasized(text) {
   return text.replace(/\s?\*[^*]+\*\s?/g, " ").trim();
 }
 
-function validateRequiredFields(parentEl, names) {
+function validateInputFields(parentEl, names) {
   for (const name of names) {
     const inputEl = parentEl.querySelector(`[name="${name}"]`);
 
@@ -294,4 +289,36 @@ function validateRequiredFields(parentEl, names) {
   }
 
   return true;
+}
+
+function exportData(data) {
+  data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    ...data,
+  };
+
+  const json = JSON.stringify(data, null, 2);
+
+  const blob = new Blob([json], {
+    type: "application/json",
+  });
+
+  const url = URL.createObjectURL(blob);
+  download(
+    url,
+    `${PROJECT_NAME}-export-${new Date().toISOString().slice(0, 10)}.json`
+  );
+}
+
+async function importData(file) {
+  const text = await file.text();
+  const data = JSON.parse(text);
+
+  // Basic validation
+  if (!data || typeof data !== "object") {
+    throw new Error("Invalid backup file.");
+  }
+
+  return data;
 }
