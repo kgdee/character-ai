@@ -1,4 +1,4 @@
-const PROJECT_NAME = "character-ai";
+const PROJECT_NAME = "character-chat";
 
 const USERNAMES = [
   "CyberViper",
