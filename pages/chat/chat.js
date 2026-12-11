@@ -87,6 +87,9 @@ const ChatPage = (() => {
       role: role,
       parts: [{ text: text }],
       isHidden: isHidden,
+      postId: currentCharacter.id,
+      userId: currentUser?.id || null,
+      type: "text",
     };
 
     currentMessages.push(msgData);
